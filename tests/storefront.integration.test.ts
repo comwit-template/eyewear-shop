@@ -126,10 +126,10 @@ it("shows the linked product on banners and looks and drops it when it is no lon
   await adminSave({
     ...emptyStorefront(),
     banners: [
-      { image, mobileImage: image, alt: "Bag", href, enabled: true },
+      { image, mobileImage: image, alt: "Face", href, enabled: true },
       { image, alt: "Gone", href: "/products/" + uuid(), enabled: true },
     ],
-    closeups: [{ image, title: "Clasp", href }],
+    closeups: [{ image, title: "Still", href }],
     looks: [{ image, title: "Look", productIds: [productId] }],
   });
   const home = await publicFind();
@@ -137,7 +137,7 @@ it("shows the linked product on banners and looks and drops it when it is no lon
     productId,
     undefined,
   ]);
-  expect(home.closeups).toEqual([{ image, title: "Clasp", href }]);
+  expect(home.closeups).toEqual([{ image, title: "Still", href }]);
   expect(home.looks[0].products[0].id).toBe(productId);
   await context
     .db!.update(schema.products)
