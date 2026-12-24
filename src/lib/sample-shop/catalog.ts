@@ -14,18 +14,30 @@ import type { StorefrontAPI } from "@/services/app/api/storefront";
 import {
   banners,
   categories as groups,
+  closeups,
   detailNotice,
+  hasThumb,
   items,
-  pictureSizes,
+  looks,
+  pictureSize,
   sections,
+  views,
+  visit,
   type SampleItem,
 } from "./items";
 
 const STOCK = 20;
 const address = (file: string) => `/sample/${file}`;
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1000, 1000];
-  return { url: address(file), width, height };
+  const [width, height] = pictureSize(file);
+  return {
+    url: address(file),
+    width,
+    height,
+    ...(hasThumb(file)
+      ? { thumb: address(file.replace(".webp", "-s.webp")) }
+      : {}),
+  };
 }
 
 const categories: CategoryView[] = groups.map(({ id, name, image }) => ({
@@ -80,6 +92,7 @@ const products: ProductView[] = items.map((item) => {
       })),
       facts: (item.facts ?? []).map(([name, value]) => ({ name, value })),
       table: item.table ?? { title: "", columns: [], rows: [] },
+      frame: item.frame ?? null,
       notice: detailNotice,
     },
     skus,
@@ -88,28 +101,41 @@ const products: ProductView[] = items.map((item) => {
   };
 });
 const productById = new Map(products.map((product) => [product.id, product]));
+const pick = (ids: string[]) => ids.flatMap((id) => productById.get(id) ?? []);
 
 const home: StorefrontView = {
   name: shopInfo.name,
   categories,
-  banners: banners.map(({ image, title, text, color, category, product }) => ({
+  banners: banners.map(({ image, mobileImage, title, product, measure }) => {
+    const linked = productById.get(product);
+    return {
+      image: picture(image),
+      ...(mobileImage ? { mobileImage: picture(mobileImage) } : {}),
+      alt: `${linked?.name ?? "선글라스"}를 쓴 정면 얼굴`,
+      title,
+      measure,
+      href: `/products/${product}`,
+      enabled: true,
+      ...(linked ? { product: linked } : {}),
+    };
+  }),
+  views: views.map(({ image, title }) => ({ image: picture(image), title })),
+  closeups: closeups.map(({ image, title, product }) => ({
     image: picture(image),
-    alt: title,
     title,
-    text,
-    color,
-    href: category
-      ? `/products?category=${category}`
-      : product
-        ? `/products/${product}`
-        : "/products",
-    enabled: true,
+    href: `/products/${product}`,
+  })),
+  looks: looks.map(({ image, title, items }) => ({
+    image: picture(image),
+    title,
+    products: pick(items),
   })),
   collections: sections.map(({ title, image, items }) => ({
     title,
     ...(image ? { image: picture(image) } : {}),
-    products: items.flatMap((id) => productById.get(id) ?? []),
+    products: pick(items),
   })),
+  visit: { ...visit, image: picture(visit.image) },
 };
 
 /** 화면, 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */

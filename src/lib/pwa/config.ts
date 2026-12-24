@@ -6,6 +6,6 @@ export const PWA_CONFIG = {
   shortName: shopInfo.name,
   description: shopInfo.description,
   startUrl: "/",
-  backgroundColor: "#ffffff",
-  themeColor: "#ffffff",
+  backgroundColor: "#fdfdfb",
+  themeColor: "#fdfdfb",
 } as const;

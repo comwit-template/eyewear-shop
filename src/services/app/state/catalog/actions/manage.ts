@@ -8,6 +8,7 @@ import type {
   ShipmentInput,
   RefundInput,
   StockInput,
+  WidthFit,
 } from "@/lib/commerce";
 import type { DomainActions } from "../types";
 import { domain } from "../model";
@@ -27,6 +28,9 @@ export const manageActions = action<DomainActions, AppContext>(
       }
       setPage(page: number) {
         this.model.page = page;
+      }
+      setFit(fit: Partial<Omit<WidthFit, "chosen">>) {
+        this.model.fit = { ...this.model.fit, ...fit, chosen: true };
       }
       async refresh() {
         await this.model.list.refetch();

@@ -2,6 +2,7 @@ import { model, query, type QuerySeedContext } from "@comwit/state";
 import { catalog as api, storefront } from "../source";
 import {
   emptyPage,
+  WIDTH_RANGE,
   type ProductView,
   type OrderView,
   type MovementView,
@@ -17,6 +18,7 @@ export const domain = model<DomainState>({
   }),
   filter: { search: "", status: "" },
   page: 1,
+  fit: { basis: "frame", width: WIDTH_RANGE.start, chosen: false },
   isSaving: false,
   error: null,
   // 상세는 자기 모델의 목록에서 seed 를 선언한다(state.ai.md → Detail seed). 목록 항목이 곧 상세(같은 presentProduct)라

@@ -15,6 +15,7 @@ import {
   type Address,
   type SkuOption,
 } from "@/lib/commerce";
+import { dateLabel, visitStatusLabel, type VisitView } from "@/lib/visit";
 import type { ImageAsset } from "@/lib/image";
 import type {
   categories,
@@ -22,6 +23,7 @@ import type {
   skus,
   orders,
   payments,
+  visitRequests,
 } from "@/server/db/schema";
 import type { orderRepository } from "@/server/repository";
 
@@ -202,6 +204,26 @@ export function presentOrderDetail(
           createdLabel: kstCompactDateTime(h.createdAt),
         }))
       : [],
+  };
+}
+
+/** 01012345678 을 010-1234-5678 로 읽기 쉽게 적는다. */
+const phoneLabel = (phone: string) =>
+  phone.replace(/^(\d{2,3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+export function presentVisit(
+  row: typeof visitRequests.$inferSelect,
+): VisitView {
+  return {
+    id: row.id,
+    name: row.name,
+    phone: phoneLabel(row.phone),
+    date: row.visitDate,
+    time: row.visitTime,
+    dateLabel: dateLabel(row.visitDate),
+    products: JSON.parse(row.products),
+    status: row.status,
+    statusLabel: visitStatusLabel[row.status],
+    createdLabel: kstCompactDateTime(row.createdAt),
   };
 }
 

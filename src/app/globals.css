@@ -27,232 +27,1075 @@
   }
 }
 
-/* Storefront layout only. Data and all imagery come from the administrator. */
-.shop-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 18px max(20px, calc((100vw - 1280px) / 2));
-  padding-top: calc(18px + env(safe-area-inset-top));
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
+/* ── MIDDAY 테마 ────────────────────────────────────────────────────
+   한낮의 흰 벽, 검정 글자, 렌즈의 황갈색. 황갈색은 고른 폭과 눈금에만 쓴다.
+   영문과 숫자는 Hanken Grotesk. 큰 이름과 숫자는 가장 가는 굵기로 쓴다. */
+:root {
+  --canvas: #fdfdfb;
+  --canvas-raised: #fdfdfb;
+  --canvas-overlay: #ffffff;
+  --surface-subtle: #f3f1ec;
+  --fill: #eceae4;
+  --fill-strong: #e0ddd5;
+  --ink: #11110f;
+  --ink-soft: #3d3c38;
+  --ink-muted: #67655f;
+  --ink-subtle: #8f8c85;
+  --line: #e0ddd6;
+  --line-strong: #bab6ad;
+  --brand: #11110f;
+  --brand-foreground: #fdfdfb;
+  --brand-strong: #33322e;
+  --brand-ink: #11110f;
+  --brand-surface: #f3f1ec;
+  --glass-tint: #fdfdfb;
+  --glass-veil: #fdfdfb;
+  --glass-panel-tint: #ffffff;
+  --glass-opacity: 0.94;
+  --glass-dense-opacity: 0.97;
+  --glass-split-cool: transparent;
+  --glass-split-warm: transparent;
+  --radius: 8px;
+  --card-radius: 12px;
+
+  /* 렌즈의 황갈색, 벽에 진 그림자. */
+  --amber: #b0681c;
+  --shadow-ink: #e4e2dc;
+  --md-pad: clamp(16px, 2.8vw, 56px);
 }
-[data-pwa-install-banner] + .shop-header {
-  padding-top: 14px;
-}
-.shop-wordmark {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-.shop-header nav {
-  display: flex;
-  gap: 32px;
-  font-size: 14px;
-}
-.shop-home {
-  max-width: 1440px;
-  margin: auto;
-}
-.shop-banners {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-}
-.shop-banner {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-}
-.shop-banner img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 480px;
-  object-fit: contain;
-}
-/* 문구가 있는 배너. 높이를 낮게 잡아 카테고리와 상품이 첫 화면에 함께 들어오게 한다. */
-.shop-banner[data-titled] {
-  position: relative;
-}
-.shop-banner[data-titled] img {
-  height: min(360px, 34vw);
-  object-fit: cover;
-  object-position: right 85%;
-}
-.shop-banner-text {
-  position: absolute;
-  inset: 0 45% 0 max(20px, calc((100% - 1280px) / 2));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  color: #222;
-}
-.shop-banner-text strong {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
+.shop-header,
+.shop-home,
+.md-page,
+.md-panel,
+.shop-detail,
+.shop-section,
+.shop-auth {
+  font-family: var(--font-hanken), var(--font-pretendard), sans-serif;
+  letter-spacing: -0.012em;
   word-break: keep-all;
 }
-.shop-categories {
+.glass {
+  --glass-refract: ;
+  background-image: none;
+}
+.glass.glass-shadowless {
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* ── 머리글과 바닥글 ── */
+.shop-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+  padding-inline: var(--md-pad);
+  background: var(--background);
+}
+.shop-wordmark {
+  grid-column: 1;
+  justify-self: start;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+.shop-header nav {
+  grid-column: 2;
   display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  padding: 22px max(20px, calc((100% - 1280px) / 2));
-  border-bottom: 1px solid var(--border);
+  gap: 34px;
+  font-size: 14px;
+}
+.shop-header nav a {
+  padding-block: 6px;
+  color: var(--soft-foreground);
+}
+.shop-header nav a:is([aria-current], :hover) {
+  color: var(--foreground);
+}
+.shop-header nav a[aria-current] {
+  font-weight: 650;
+}
+.shop-header-tools {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 18px;
+}
+.shop-header-tools a {
+  position: relative;
+  padding: 6px 0;
+}
+.shop-header-tools svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.4;
+}
+.shop-header-tools i {
+  position: absolute;
+  right: -9px;
+  bottom: 1px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 10px;
+  font-style: normal;
+  line-height: 16px;
+  text-align: center;
+}
+.shop-footer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 28px;
+  margin-top: 120px;
+  padding: 0 var(--md-pad) 40px;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.shop-footer strong {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-bottom: 1vw;
+  color: var(--shadow-ink);
+  filter: blur(0.18vw);
+  font-size: 32.8vw;
+  font-weight: 200;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
   white-space: nowrap;
 }
-.shop-categories a {
+.shop-footer nav {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  gap: 24px;
+  order: 1;
+  color: var(--foreground);
 }
-.shop-categories img {
-  width: 52px;
-  height: 52px;
-  border-radius: 999px;
+.md-page > .shop-footer {
+  margin-inline: calc(-1 * var(--md-pad));
+}
+
+/* ── 홈: 정면 얼굴 ── */
+.md-hero {
+  --pw: max(100cqw, 1006px);
+  position: relative;
+  height: calc(max(100vw, 1006px) * 7 / 16);
+  overflow: hidden;
+  touch-action: pan-y;
+  background: var(--background);
+}
+.shop-home {
+  container-type: inline-size;
+}
+.md-slide {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: var(--background);
+  visibility: hidden;
+  transition: visibility 0s 0.5s;
+}
+.md-slide[data-current] {
+  z-index: 1;
+  visibility: visible;
+  transition: none;
+}
+/* 앞사람을 그대로 두고 그 위에 다음 사람이 나타난다. 벽과 눈높이가 같아 얼굴만 바뀌어 보인다. */
+@keyframes md-appear {
+  from {
+    opacity: 0;
+  }
+}
+.md-hero[data-moved] .md-slide[data-current] {
+  animation: md-appear 0.5s;
+}
+.md-slide img {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--pw);
+  max-width: none;
+  height: 100%;
   object-fit: cover;
+  transform: translateX(-50%);
+  mix-blend-mode: multiply;
 }
-.shop-section {
+/* 벽에 진 그림자 글씨. 어두운 쪽만 남겨 얼굴과 옷 뒤로 지나간다. */
+.md-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  color: var(--shadow-ink);
+  filter: blur(calc(var(--pw) * 0.0018));
+  font-size: calc(var(--pw) * 0.328);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  mix-blend-mode: darken;
+  /* 이마의 밝은 자리에 비치지 않게 얼굴 뒤는 비운다. */
+  mask-image: linear-gradient(90deg, #000 41%, transparent 44% 56%, #000 59%);
+  pointer-events: none;
+  user-select: none;
+}
+/* 눈높이의 가는 선. 양 끝에 폭과 이름이 앉고, 선은 선글라스 앞에서 멈춘다. */
+.md-callout {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.md-callout[data-measured]::before,
+.md-callout[data-measured]::after {
+  content: "";
+  position: absolute;
+  top: var(--y);
+  width: calc(50% - var(--md-pad) - var(--pw) * var(--half) - 10px);
+  height: 7px;
+  margin-top: -3px;
+  background: linear-gradient(currentColor, currentColor) 0 50% / 100% 1px
+    no-repeat;
+}
+.md-callout[data-measured]::before {
+  left: var(--md-pad);
+  border-right: 1px solid;
+}
+.md-callout[data-measured]::after {
+  right: var(--md-pad);
+  border-left: 1px solid;
+}
+.md-callout-width,
+.md-callout-name {
+  position: absolute;
+  line-height: 1;
+}
+.md-callout-width,
+.md-callout-name b {
+  font-size: clamp(34px, calc(var(--pw) * 0.036), 64px);
+  font-weight: 250;
+  letter-spacing: -0.04em;
+}
+.md-callout-width small {
+  margin-left: 0.2em;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.md-callout[data-measured] .md-callout-width {
+  left: var(--md-pad);
+  bottom: calc(100% - var(--y) + 10px);
+}
+.md-callout-name {
+  left: var(--md-pad);
+  bottom: 88px;
+  display: grid;
+  gap: 12px;
+}
+.md-callout-name > span {
+  font-size: 15px;
+}
+.md-callout[data-measured] .md-callout-name {
+  left: auto;
+  right: var(--md-pad);
+  bottom: calc(100% - var(--y) + 10px);
+  justify-items: end;
+}
+.md-callout[data-measured] .md-callout-name > span {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 24px);
+  white-space: nowrap;
+}
+.md-pager {
+  position: absolute;
+  left: var(--md-pad);
+  bottom: 26px;
+  z-index: 3;
+  display: flex;
+  gap: 20px;
+}
+.md-pager button {
+  position: relative;
+  padding: 6px 0 9px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.md-pager button[aria-pressed="true"] {
+  color: var(--foreground);
+}
+.md-pager i {
+  position: absolute;
+  inset: auto 0 2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.md-pager [aria-pressed="true"] i {
+  transform: none;
+}
+@keyframes md-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .md-hero[data-auto] [aria-pressed="true"] i {
+    animation: md-fill 5.5s linear;
+  }
+  .md-hero[data-auto]:hover .md-pager i {
+    animation-play-state: paused;
+  }
+}
+
+/* ── 상품 사진과 카드 ── */
+.shop-categories {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  padding: 26px var(--md-pad) 10px;
+  font-size: 15px;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.shop-categories a:first-child {
+  font-weight: 650;
+}
+.shop-categories a:not(:first-child) {
+  color: var(--soft-foreground);
+}
+.shop-categories a:hover {
+  color: var(--foreground);
+}
+/* 흰 바탕에서 찍은 사진은 곱하기로 얹어 벽 색에 스며들게 한다. */
+.md-photo {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--background);
+}
+.md-photo img {
   width: 100%;
-  max-width: 1320px;
-  margin: auto;
-  padding: 32px 20px;
-}
-.shop-section > h2 {
-  font-size: 24px;
-  font-weight: 650;
-  margin-bottom: 24px;
-}
-.shop-page-title {
-  font-size: 28px;
-  font-weight: 650;
-  margin-bottom: 28px;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 .shop-product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px 20px;
+  gap: 36px 0;
+  padding-inline: calc(var(--md-pad) - 18px);
+}
+.md-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.md-card .md-photo {
+  grid-column: 1 / -1;
+  margin-inline: -10px;
+}
+.md-card-side {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .md-card:hover .md-photo:has(.md-card-side) img {
+    opacity: 0;
+  }
+  .md-card:hover .md-photo .md-card-side {
+    opacity: 1;
+  }
+}
+.md-card em {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-style: normal;
+}
+.md-card-name {
+  font-size: 17px;
+  font-weight: 500;
+}
+.md-card-price {
+  align-self: end;
+}
+.md-card-size {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.md-dots {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+}
+.md-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
 }
 .shop-section-photo {
   grid-column: span 2;
-  grid-row: span 2;
   overflow: hidden;
-  border-radius: var(--radius-card);
 }
 .shop-section-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.shop-footer {
-  max-width: 1320px;
-  margin: 32px auto 0;
-  padding: 28px 20px 40px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  line-height: 1.7;
+.md-section {
+  margin-top: 120px;
+}
+.md-section > h2 {
+  padding: 0 var(--md-pad) 22px;
+}
+:is(.md-section, .md-width, .md-visit-done) h2 {
+  font-size: clamp(28px, 3.1vw, 50px);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+.md-link {
+  border-bottom: 1px solid currentColor;
+  font-size: 14px;
+}
+
+/* ── 폭으로 고르기 ── */
+.md-width {
+  display: grid;
+  justify-items: center;
+  margin-top: 130px;
+  padding-inline: var(--md-pad);
+}
+.md-ruler {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin-top: 26px;
+}
+.md-ruler-basis {
+  display: flex;
+  gap: 24px;
+  font-size: 15px;
+}
+.md-ruler-basis button {
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
   color: var(--muted-foreground);
+}
+.md-ruler-basis button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--foreground);
+}
+.md-ruler-number {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 18px 0 4px;
+  font-size: 18px;
+}
+.md-ruler-number input {
+  width: 1.6em;
+  height: 1em;
+  margin-left: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: clamp(84px, 9vw, 148px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.md-ruler-scale {
+  position: relative;
+  width: min(100%, 880px);
+  height: 74px;
+}
+.md-ruler-scale input {
+  position: absolute;
+  inset: 0 -12px;
+  z-index: 1;
+  width: calc(100% + 24px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.md-ruler-scale:has(input:focus-visible) {
+  outline: 2px solid var(--foreground);
+  outline-offset: 8px;
+}
+.md-ruler-ticks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.md-ruler-ticks i {
+  position: relative;
+  width: 1px;
+  height: 12px;
+  background: var(--line-strong);
+  font-style: normal;
+}
+.md-ruler-ticks i[data-ten] {
+  height: 22px;
+  background: var(--foreground);
+}
+.md-ruler-ticks b {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  transform: translateX(-50%);
+}
+.md-ruler-scale::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  top: -6px;
+  width: 2px;
+  height: 80px;
+  margin-left: -1px;
+  background: var(--amber);
+}
+.md-ruler-help {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.md-width-count {
+  margin: 44px 0 6px;
+  font-size: 15px;
+}
+.md-width-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+.md-width-list + .md-link {
+  margin-top: 40px;
+}
+/* 고른 폭의 양 끝. 줄이 바뀌어도 세로선이 이어진다. */
+.md-width-list a {
+  display: block;
+  padding-bottom: 22px;
+}
+.md-scale {
+  aspect-ratio: 16 / 9;
+}
+.md-scale img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+.md-scale::before,
+.md-scale::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--amber);
+}
+.md-scale::before {
+  left: calc(50% - var(--guide) / 2);
+}
+.md-scale::after {
+  right: calc(50% - var(--guide) / 2);
+}
+.md-width-name {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 15px;
+}
+.md-width-name b {
+  font-weight: 550;
+}
+.md-width-list small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-align: center;
+}
+.md-width-list li[data-fits="true"] small {
+  color: var(--amber);
+}
+.md-width-page .md-width-count {
+  text-align: center;
+}
+.md-width-page .shop-page-title {
+  text-align: center;
+}
+
+/* ── 렌즈 색으로 본 풍경 ── */
+.md-lens {
+  margin-top: 130px;
+}
+.md-lens-scene {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+  container-type: size;
+  --x: 8cqw;
+  --y: 11cqh;
+  --w: 38.5cqw;
+  --h: 76cqh;
+}
+.md-lens-scene img {
+  width: 100cqw;
+  max-width: none;
+  height: 100cqh;
+  object-fit: cover;
+}
+/* 렌즈 바깥은 눈이 부신 듯 밝고 흐리게 둔다. */
+.md-lens-scene > img {
+  filter: brightness(1.12) saturate(0.8) blur(0.35cqw);
+  transform: scale(1.02);
+}
+.md-lens-scene > span {
+  position: absolute;
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 30% 30% 44% 44% / 30% 30% 58% 58%;
+}
+.md-lens-scene > span img {
+  position: absolute;
+  top: calc(-1 * var(--y));
+}
+.md-lens-scene > span[data-side="left"] {
+  left: var(--x);
+}
+.md-lens-scene > span[data-side="right"] {
+  right: var(--x);
+}
+.md-lens-scene > span[data-side="left"] img {
+  left: calc(-1 * var(--x));
+}
+.md-lens-scene > span[data-side="right"] img {
+  right: calc(-1 * var(--x));
+}
+.md-lens-scene > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--lens) 82%, #fff);
+  mix-blend-mode: multiply;
+  transition: background 0.35s;
+}
+.md-lens-places {
+  display: flex;
+  gap: 18px;
+  margin-right: auto;
+  padding-left: 32px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.md-lens-places button {
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+}
+.md-lens-places button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--foreground);
+}
+.md-lens-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 92px;
+  padding: 0 var(--md-pad);
+}
+.md-lens-dots {
+  display: flex;
+  gap: 26px;
+  font-size: 14px;
+}
+.md-lens-dots button {
+  gap: 9px;
+  padding: 8px 0;
+  color: var(--soft-foreground);
+}
+.md-lens-dots button[aria-pressed="true"] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.md-lens-dots i,
+.md-options i {
+  width: 20px;
+  height: 20px;
+  border-radius: 99px;
+}
+.md-lens-dots [aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 4px var(--foreground);
+}
+.md-lens-matches {
+  display: flex;
+}
+.md-lens-matches li {
+  width: clamp(76px, 9vw, 138px);
+}
+
+/* ── 착용, 정물, 매장 ── */
+.md-worn {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3px * 3.4) / 4.4);
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.md-worn img,
+.md-stills img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.md-worn span {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px 0;
+  font-size: 14px;
+}
+.md-worn b {
+  font-weight: 550;
+}
+.md-stills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+}
+.md-stills span {
+  display: block;
+  padding: 12px 14px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+.md-store {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  align-items: end;
+}
+.md-store img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.md-store > div {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding: 0 var(--md-pad) 4px clamp(24px, 3.4vw, 64px);
+}
+.md-store p {
+  color: var(--soft-foreground);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* ── 안쪽 화면의 뼈대와 목록 ── */
+.md-page {
+  padding: 20px var(--md-pad) 0;
+}
+.shop-page-title {
+  font-size: clamp(30px, 3.9vw, 62px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+.md-page > .shop-page-title {
+  margin: 34px 0 0;
+}
+.md-catalog-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 22px 32px;
+  padding: 34px 0 20px;
 }
 .shop-search {
   display: flex;
-  gap: 12px;
-  margin-bottom: 28px;
-  max-width: 560px;
+  align-items: center;
+  width: 260px;
+  border-bottom: 1px solid var(--foreground);
 }
-.shop-detail {
+.shop-search input {
+  height: 40px;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.shop-filters {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.shop-filters a {
+  padding-bottom: 5px;
+  border-bottom: 1px solid transparent;
+  color: var(--soft-foreground);
+}
+.shop-filters a[aria-current] {
+  border-color: currentColor;
+  color: var(--foreground);
+}
+.md-page .shop-product-grid {
+  margin-inline: calc(-1 * var(--md-pad));
+}
+.md-page [data-slot="empty-state"] {
+  align-items: flex-start;
+  padding: 24px 0 48px;
+  background: none;
+}
+
+/* ── 상품 상세 ── */
+.md-detail-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 64px;
-  max-width: 1280px;
-  margin: auto;
-  padding: 40px 24px 80px;
+  grid-template-columns: minmax(0, 2.1fr) minmax(330px, 1fr);
+  align-items: start;
+}
+.md-gallery {
+  position: relative;
+  min-width: 0;
+}
+.md-gallery > p {
+  display: none;
 }
 .shop-gallery {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
 }
-.shop-gallery img {
-  width: 100%;
-  height: auto;
+.shop-gallery figure:first-child {
+  grid-column: 1 / -1;
+}
+.shop-gallery figure[data-tall] img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+/* 앞모습 위의 폭 눈금. 양 끝이 선글라스의 양 끝이다. */
+.shop-gallery figcaption {
+  position: absolute;
+  left: 50%;
+  top: 11%;
+  height: 13px;
+  border-inline: 1px solid var(--amber);
+  background: linear-gradient(var(--amber), var(--amber)) 0 50% / 100% 1px
+    no-repeat;
+  transform: translateX(-50%);
+}
+.shop-gallery figcaption span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0 14px;
+  background: var(--background);
+  font-size: clamp(26px, 2.6vw, 42px);
+  font-weight: 250;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  transform: translate(-50%, -50%);
+}
+.shop-gallery figcaption small {
+  margin-left: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.shop-product-info {
+  position: sticky;
+  top: 0;
+  padding: 48px var(--md-pad) 40px 28px;
 }
 .shop-product-info h1 {
-  font-size: 28px;
-  font-weight: 650;
+  font-size: clamp(40px, 4.4vw, 72px);
+  font-weight: 250;
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
 .shop-price {
   margin-top: 18px;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 18px;
 }
 .shop-description {
-  white-space: pre-line;
-  line-height: 1.8;
-  margin-top: 28px;
+  margin-top: 24px;
   color: var(--soft-foreground);
+  font-size: 15px;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+.md-my-width {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.md-my-width span {
+  color: var(--amber);
+}
+.shop-options {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 36px;
+}
+.shop-options legend {
+  margin-bottom: 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.md-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.md-options button {
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  font-size: 14px;
+}
+.md-options button[aria-pressed="true"] {
+  border-color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--foreground);
+}
+.md-options button:disabled {
+  color: var(--muted-foreground);
+}
+.md-options button:disabled i {
+  opacity: 0.4;
+}
+.md-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.md-step {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  color: var(--foreground);
+}
+.md-step button {
+  width: 40px;
+  height: 40px;
+}
+.md-step span {
+  min-width: 26px;
+  text-align: center;
+  font-size: 14px;
+}
+.shop-purchase-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+.shop-purchase-actions button,
+.shop-options > a,
+.md-wide {
+  height: 54px;
+  font-size: 15px;
+}
+.md-added {
+  font-size: 14px;
+}
+.md-added a {
+  margin-left: 6px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shop-detail > .md-lens {
+  margin-top: 96px;
 }
 .shop-story {
-  grid-column: 1 / -1;
   display: grid;
-  gap: 56px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px clamp(32px, 6vw, 120px);
   width: 100%;
-  max-width: 860px;
+  max-width: 1320px;
   margin: 0 auto;
+  padding: 72px var(--md-pad) 104px;
 }
-.shop-story img {
+.shop-story > .text-caption {
+  grid-column: 1 / -1;
+}
+.md-scene img {
   width: 100%;
-  height: auto;
-  border-radius: var(--radius-card);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .shop-story h2 {
+  margin-bottom: 10px;
   font-size: 22px;
-  font-weight: 650;
-  margin-bottom: 8px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
 }
 .shop-story table {
   width: 100%;
   border-collapse: collapse;
 }
 .shop-story :is(th, td) {
-  padding: 12px 8px;
+  padding: 13px 12px 13px 0;
   border-bottom: 1px solid var(--border);
   text-align: left;
   white-space: nowrap;
+  font-size: 15px;
+  font-weight: 400;
+}
+.shop-story :is(thead th, dt) {
+  color: var(--muted-foreground);
 }
 .shop-story dl > div {
   display: flex;
   gap: 24px;
-  padding: 12px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--border);
+  font-size: 15px;
 }
 .shop-story dt {
-  flex: 0 0 96px;
-  color: var(--muted-foreground);
+  flex: 0 0 104px;
 }
-.shop-options {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 32px;
-}
-.shop-options legend {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-.shop-purchase-actions {
-  display: flex;
-  gap: 12px;
-}
-.shop-purchase-actions > * {
-  flex: 1;
-}
-/* Give sticky actions a full-height parent even on a short product.
-   The action row owns the bottom inset and reserves its own space in flow. */
+/* 상세 화면은 짧은 상품에서도 구매 바가 바닥에 붙게 높이를 채운다. */
 .shop-product-screen:has(.shop-buy-bar) {
   padding-bottom: 0;
 }
@@ -264,9 +1107,7 @@
 }
 .shop-detail[data-mobile] {
   width: 100%;
-  gap: 0;
-  margin: 0 auto;
-  padding: 0;
+  align-items: stretch;
 }
 .shop-buy-bar {
   position: sticky;
@@ -278,140 +1119,590 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 12px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  padding: 10px max(16px, env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
   background: var(--background);
   border-top: 1px solid var(--border);
+}
+.shop-buy-bar button {
+  width: 58%;
+  height: 50px;
+}
+
+/* ── 매장 방문 ── */
+.md-visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 96px);
+  margin: -20px calc(-1 * var(--md-pad)) 0;
+  padding-right: var(--md-pad);
+}
+.md-visit-store {
+  position: sticky;
+  top: 0;
+}
+.md-visit-store > :not(img) {
+  margin-left: var(--md-pad);
+}
+.md-visit-store img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  margin-bottom: 30px;
+}
+.md-visit-store > p {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.md-visit-store dl {
+  display: grid;
+  gap: 6px;
+  margin-top: 26px;
+  font-size: 14px;
+}
+.md-visit-store dl > div {
+  display: flex;
+}
+.md-visit-store dt {
+  flex: 0 0 84px;
+  color: var(--muted-foreground);
+}
+.md-visit-form {
+  display: grid;
+  gap: 34px;
+  padding-top: 36px;
+}
+.md-visit-form fieldset {
+  min-width: 0;
+}
+.md-visit-form legend {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.md-visit-form legend small {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.md-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.md-days button {
+  flex-direction: column;
+  gap: 0;
+  height: 62px;
+  border-radius: 12px;
+  font-size: 19px;
+  font-weight: 350;
+}
+.md-days small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+}
+.md-times {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.md-times button {
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  font-size: 15px;
+}
+:is(.md-days, .md-times) button:not(:disabled):hover {
+  background: var(--accent);
+}
+:is(.md-days, .md-times) button[aria-pressed="true"],
+:is(.md-days, .md-times) button[aria-pressed="true"]:hover {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+.md-days button[aria-pressed="true"] small {
+  color: inherit;
+}
+:is(.md-days, .md-times) button:disabled {
+  border-color: var(--line);
+  color: var(--ink-subtle);
+  text-decoration: line-through;
+}
+.md-try {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.md-try button {
+  display: block;
+  padding-bottom: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 13px;
+  text-align: center;
+}
+.md-try button[aria-pressed="true"] {
+  border-color: var(--foreground);
+}
+.md-visit-person {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.md-agree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: -8px;
+  font-size: 14px;
+}
+.md-visit-form > .md-note {
+  margin-top: -22px;
+}
+.md-visit-done {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-top: 72px;
+}
+.md-visit-done .md-note {
+  margin: 0 0 10px;
+}
+
+/* ── 장바구니, 주문, 계정 ── */
+.md-panel,
+.shop-section,
+.shop-auth {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 52px 20px 96px;
+}
+.shop-auth {
+  max-width: 460px;
+}
+:is(.md-panel, .shop-section, .shop-auth) > .shop-page-title {
+  margin-bottom: 28px;
+  font-size: clamp(30px, 3.2vw, 46px);
 }
 .shop-cart-list > li {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
 }
 .shop-cart-list > li > div {
   flex: 1;
+  min-width: 0;
 }
 .shop-cart-list img {
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-control);
-  object-fit: cover;
+  width: 148px;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
-.shop-cart-list input {
-  width: 80px;
+.shop-cart-list h2 {
+  font-size: 17px;
+  font-weight: 500;
 }
-.shop-cart-total {
+.shop-cart-list p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.shop-cart-list strong {
+  font-weight: 500;
+}
+.shop-cart-list .md-step {
+  margin-top: 10px;
+}
+.shop-cart-list li > button {
+  margin-right: -8px;
+}
+.md-sum {
+  display: grid;
+  gap: 10px;
+  padding: 22px 0 26px;
+  border-top: 1px solid var(--foreground);
+}
+.md-sum > div {
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 24px;
-  padding: 28px 0;
+  justify-content: space-between;
 }
-.shop-order-list li a {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 24px 0;
+.md-sum > div:last-child {
+  margin-top: 6px;
+  font-size: 21px;
+}
+.md-sum dd {
+  text-align: right;
+}
+.md-wide {
+  width: 100%;
+}
+.md-back {
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.md-menu a {
+  display: block;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+.md-menu a:last-child {
   border-bottom: 1px solid var(--border);
 }
-.shop-auth {
-  max-width: 460px;
-  margin: auto;
-  padding: 40px 24px;
+.md-note {
+  margin-top: 14px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.md-form {
+  display: grid;
+  gap: 18px;
+  padding-top: 28px;
+  border-top: 1px solid var(--foreground);
+}
+.md-form h2 {
+  font-size: 19px;
+  font-weight: 400;
+}
+.shop-order-list li a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+}
+.shop-order-list span {
+  color: var(--muted-foreground);
+  font-size: 14px;
 }
 .shop-empty {
-  padding: 40px 0;
   display: grid;
-  gap: 24px;
+  justify-items: start;
+  gap: 20px;
+  padding: 24px 0;
 }
 .shop-loading {
   padding: 32px;
 }
+
 @media (max-width: 768px) {
-  .shop-product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 12px;
-  }
-  .shop-section {
-    padding: 24px 16px;
-  }
   .shop-header {
-    padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
+    grid-template-columns: 1fr auto;
+    height: calc(54px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  [data-pwa-install-banner] + .shop-header {
+    height: 54px;
+    padding-top: 0;
   }
   .shop-wordmark {
-    font-size: 20px;
+    font-size: 17px;
   }
-  .shop-detail {
-    display: block;
-    padding: 0;
-  }
-  .shop-detail > .shop-gallery,
-  .shop-detail > .shop-product-info {
-    flex: none;
-  }
-  .shop-product-info {
-    padding: 24px 20px;
-  }
-  .shop-gallery {
-    flex-direction: row;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 0;
-  }
-  .shop-gallery img {
-    flex: 0 0 100%;
-    min-width: 0;
-    scroll-snap-align: start;
-    object-fit: contain;
+  .shop-header-tools {
+    grid-column: 2;
+    padding-right: 4px;
   }
   .shop-categories {
-    padding: 16px;
-    gap: 18px;
+    gap: 22px;
+    padding: 20px 16px 6px;
   }
-  .shop-categories a:has(img) {
-    flex-direction: column;
-    gap: 6px;
+  .shop-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 0;
+    padding-inline: 6px;
+  }
+  .md-card {
+    padding: 0 10px;
+    gap: 2px 8px;
+  }
+  .md-card .md-photo {
+    margin-inline: -8px;
+  }
+  .md-card-name {
+    font-size: 16px;
+  }
+  .md-card-price {
     font-size: 13px;
   }
-  .shop-banner[data-titled] img {
-    height: 190px;
+  .md-card-size {
+    font-size: 12px;
   }
-  .shop-banner-text {
+  .md-section,
+  .md-width,
+  .md-lens {
+    margin-top: 84px;
+  }
+  .md-width-list {
+    grid-template-columns: 1fr;
+  }
+  .md-ruler-ticks i:not([data-ten], :nth-child(5n + 1)) {
+    visibility: hidden;
+  }
+  .md-ruler-number input {
+    font-size: 88px;
+  }
+  .md-ruler-scale {
+    width: calc(100% - 20px);
+  }
+  .md-width-count {
+    margin-top: 32px;
+    text-align: center;
+  }
+  .md-scale {
+    aspect-ratio: 2 / 1;
+  }
+  .md-lens-scene {
+    aspect-ratio: 1;
+    --x: 4cqw;
+    --y: 29cqh;
+    --w: 43cqw;
+    --h: 36cqh;
+  }
+  .md-lens-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 14px 16px 0;
+  }
+  .md-lens-dots {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .md-lens-places {
+    margin: 0;
+    padding: 6px 0;
+  }
+  .md-lens-matches li {
+    flex: 1;
+    width: auto;
+  }
+  .md-worn {
+    grid-auto-columns: 74%;
+    scroll-snap-type: x proximity;
+  }
+  .md-worn li {
+    scroll-snap-align: start;
+  }
+  .md-stills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 3px;
+  }
+  .md-store {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .md-store > div {
+    gap: 12px;
+    padding: 0 16px;
+  }
+  .md-page {
+    padding-top: 6px;
+  }
+  .md-page > .shop-page-title {
+    margin-top: 22px;
+  }
+  .md-catalog-head {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px 0 14px;
+  }
+  .shop-search {
+    width: 100%;
+  }
+  .shop-gallery {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .shop-gallery figure {
+    display: grid;
+    align-content: center;
+    flex: 0 0 100%;
+    aspect-ratio: 1;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .shop-gallery figure[data-tall] img {
+    aspect-ratio: 1;
+    object-position: 50% 42%;
+  }
+  .shop-gallery figcaption {
+    top: 14%;
+  }
+  .md-gallery,
+  .shop-product-info,
+  .shop-detail > .md-lens {
+    flex: none;
+  }
+  .md-gallery > p {
+    display: block;
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    font-size: 12px;
+  }
+  .shop-product-info {
     position: static;
-    padding: 24px 20px 4px;
-    gap: 6px;
+    padding: 20px 16px 0;
   }
-  .shop-banner-text strong {
-    font-size: 24px;
+  .shop-product-info h1 {
+    font-size: 46px;
   }
-  .shop-section-photo {
-    grid-row: auto;
-    aspect-ratio: 4 / 3;
+  .shop-price {
+    margin-top: 10px;
+  }
+  .shop-description {
+    margin-top: 16px;
+  }
+  .shop-options {
+    margin-top: 8px;
+  }
+  .shop-detail > .md-lens {
+    margin-top: 52px;
+  }
+  .md-detail-top {
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
   }
   .shop-story {
-    gap: 40px;
-    padding: 16px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+    padding: 52px 16px 56px;
   }
-  .shop-page-title {
-    font-size: 24px;
+  .md-visit {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: -6px -16px 0;
+    padding: 0;
+  }
+  .md-visit-store {
+    position: static;
+  }
+  .md-visit-store img {
+    margin-bottom: 22px;
+  }
+  .md-visit-form,
+  .md-visit-done {
+    padding: 40px 16px 0;
+  }
+  .md-try {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .md-visit-person {
+    grid-template-columns: 1fr;
+  }
+  .md-panel,
+  .shop-section,
+  .shop-auth {
+    padding: 16px 16px 64px;
+  }
+  .shop-cart-list > li {
+    gap: 12px;
+  }
+  .shop-cart-list img {
+    width: 108px;
+  }
+  .shop-footer {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 84px;
+    padding: 0 16px 116px;
+    font-size: 12px;
+  }
+  .shop-footer strong {
+    font-size: 31vw;
+  }
+  .shop-footer nav {
+    order: 0;
+    gap: 18px;
+    font-size: 14px;
   }
 }
-.shop-filters {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-block: 3px;
-  margin-bottom: 20px;
-}
-.shop-filters a {
-  flex-shrink: 0;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--muted);
-  color: var(--foreground);
-}
-.shop-filters a[aria-current] {
-  background: var(--primary);
-  color: var(--primary-foreground);
+/* 휴대폰의 첫 화면은 세로 사진이다. 선은 눈높이에서 옆으로 나와 위로 꺾이고, 글은 머리 옆 빈 벽에 앉는다. */
+@media (max-width: 560px) {
+  .md-hero {
+    --pw: 100cqw;
+    height: auto;
+    padding-top: 125%;
+    overflow: visible;
+  }
+  .md-slide,
+  .md-shadow {
+    inset: 0 0 auto;
+    height: 125cqw;
+  }
+  .md-shadow {
+    place-content: start center;
+    font-size: 37cqw;
+  }
+  .md-callout[data-measured]::before,
+  .md-callout[data-measured]::after {
+    top: auto;
+    bottom: calc(100% - var(--my));
+    width: calc(50% - 16px - 100cqw * var(--mhalf) - 5px);
+    height: calc(var(--my) - 82px);
+    margin: 0;
+    border: 0 solid;
+    border-bottom-width: 1px;
+    background: none;
+  }
+  .md-callout[data-measured]::before {
+    left: 16px;
+    border-left-width: 1px;
+  }
+  .md-callout[data-measured]::after {
+    right: 16px;
+    border-right-width: 1px;
+  }
+  .md-callout[data-measured] :is(.md-callout-width, .md-callout-name) {
+    top: 16px;
+    bottom: auto;
+  }
+  .md-callout[data-measured] .md-callout-name {
+    right: 16px;
+    gap: 5px;
+  }
+  .md-callout-width,
+  .md-callout-name b {
+    font-size: 32px;
+  }
+  .md-callout-width small {
+    display: block;
+    margin: 5px 0 0;
+    font-size: 13px;
+  }
+  .md-callout[data-measured] .md-callout-name > span {
+    position: static;
+    font-size: 13px;
+  }
+  .md-pager {
+    position: static;
+    gap: 6px;
+    padding: 10px 16px 0;
+  }
+  .md-pager button {
+    flex: 1;
+    justify-content: flex-start;
+  }
+  .md-pager i {
+    background: var(--foreground);
+  }
+  .md-pager button::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 2px;
+    height: 1px;
+    background: var(--border);
+    z-index: -1;
+  }
 }

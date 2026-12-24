@@ -6,6 +6,7 @@ import {
   formatOrderNumber,
 } from "@/lib/commerce";
 import { kstCompactDateTime } from "@/lib/kst";
+import { dateLabel, visitStatusLabel, type VisitView } from "@/lib/visit";
 import { sampleData } from "@/lib/sample-shop";
 import type {
   ProductView,
@@ -147,6 +148,18 @@ export const customer: CustomerView = {
   emailVerified: true,
   createdLabel: kstCompactDateTime(new Date("2026-10-12T14:20:00+09:00")),
 };
+export const visit: VisitView = {
+  id: "0195aa00-7777-7777-8777-777777777777",
+  name: "샘플 고객",
+  phone: "010-0000-0000",
+  date: "2026-10-16",
+  time: "14:00",
+  dateLabel: dateLabel("2026-10-16"),
+  products: [{ id: product.id, name: product.name }],
+  status: "requested",
+  statusLabel: visitStatusLabel.requested,
+  createdLabel: kstCompactDateTime(new Date("2026-10-14T10:00:00+09:00")),
+};
 export const settings: SettingsView = {
   shippingFeeLabel: "3,000원",
   freeShippingThresholdLabel: "50,000원",
@@ -170,11 +183,22 @@ export const sampleStore = {
   })),
   categories: sampleData.categories,
   storefront: {
-    banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
+    banners: sampleData.home.banners.map(
+      ({ product: _product, ...banner }) => banner,
+    ),
+    views: sampleData.home.views,
+    visit: sampleData.home.visit,
+    closeups: sampleData.home.closeups,
+    looks: sampleData.home.looks.map(({ products, ...look }) => ({
+      ...look,
       productIds: products.map((item) => item.id),
     })),
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
   },
   cart: {},
 };

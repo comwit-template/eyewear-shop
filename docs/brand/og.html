@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- 공유 이미지의 원본. 이름, 한 줄, 사진을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Hanken;
+    src: url("../../src/app/fonts/HankenGroteskVariable.woff2");
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: Pretendard;
+    src: url("../../src/app/fonts/PretendardVariable.woff2");
+    font-weight: 45 920;
+  }
+  body {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    margin: 0;
+    overflow: hidden;
+    background: #fdfdfb;
+    color: #11110f;
+    font-family: Hanken, Pretendard, sans-serif;
+  }
+  img {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 630px;
+    transform: translateX(-50%);
+    mix-blend-mode: multiply;
+  }
+  h1 {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: #e4e2dc;
+    filter: blur(2px);
+    font-size: 396px;
+    font-weight: 200;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    mix-blend-mode: darken;
+    mask-image: linear-gradient(90deg, #000 38%, transparent 42% 58%, #000 62%);
+  }
+  p {
+    position: absolute;
+    left: 40px;
+    bottom: 34px;
+    margin: 0;
+    font-size: 23px;
+    letter-spacing: -0.02em;
+  }
+  b {
+    position: absolute;
+    left: 40px;
+    top: 36px;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1;
+  }
+  i {
+    position: absolute;
+    top: 283px;
+    height: 1px;
+    background: #11110f;
+  }
+</style>
+<img src="../../public/sample/noon-wide.webp" alt="" />
+<h1>Midday</h1>
+<b>MIDDAY</b>
+<i style="left: 40px; width: 392px"></i>
+<i style="right: 40px; width: 392px"></i>
+<p>폭으로 고르는 선글라스</p>

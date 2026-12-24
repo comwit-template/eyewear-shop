@@ -15,6 +15,9 @@ import {
   AdminSection,
   ImageField,
 } from "@/services/admin/_components";
+import { BannerMeasure } from "./banner-measure";
+import { PhotoCardsEditor } from "./photo-cards-editor";
+import { VisitEditor } from "./visit-editor";
 
 export function StorefrontEditor() {
   const state = useStorefront((s) => ({
@@ -98,7 +101,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
           <ImageField
             label="배너 이미지 추가"
-            helperText="최대 12장. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
+            helperText="가로 16:7 사진. 선글라스가 가운데, 눈높이가 위에서 45%에 오면 좋습니다. 최대 12장이고 네 장이 보기 좋습니다. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
             disabled={draft.banners.length >= 12}
             onImage={(image) =>
               setDraft((old) => ({
@@ -122,6 +125,35 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 alt={banner.alt}
                 className="max-h-48 w-full object-contain"
               />
+              <div className="flex items-end gap-3">
+                {banner.mobileImage && (
+                  <img
+                    src={banner.mobileImage.thumb ?? banner.mobileImage.url}
+                    width={banner.mobileImage.width}
+                    height={banner.mobileImage.height}
+                    alt={`배너 ${index + 1} 휴대폰 사진`}
+                    className="h-28 w-auto"
+                  />
+                )}
+                <ImageField
+                  label="휴대폰 사진"
+                  helperText="4:5 세로 사진입니다. 비우면 위 사진을 잘라 씁니다."
+                  onImage={(mobileImage) =>
+                    updateBanner(index, { mobileImage })
+                  }
+                />
+                {banner.mobileImage && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      updateBanner(index, { mobileImage: undefined })
+                    }
+                  >
+                    휴대폰 사진 제거
+                  </Button>
+                )}
+              </div>
               <TextField label={`배너 ${index + 1} 설명`} required>
                 <Input
                   value={banner.alt}
@@ -132,7 +164,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               </TextField>
               <TextField
                 label="제목"
-                helperText="비우면 사진만 나옵니다. 글자가 들어간 사진이면 비워두세요."
+                helperText="비우면 연결한 상품의 이름이 나옵니다."
               >
                 <Input
                   value={banner.title ?? ""}
@@ -142,7 +174,10 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   }
                 />
               </TextField>
-              <TextField label="짧은 설명">
+              <TextField
+                label="짧은 설명"
+                helperText="상품으로 연결하면 이 자리에 그 상품의 가격이 나옵니다."
+              >
                 <Input
                   value={banner.text ?? ""}
                   maxLength={120}
@@ -151,18 +186,15 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   }
                 />
               </TextField>
-              <TextField label="바탕색">
-                <Input
-                  bare
-                  type="color"
-                  className="size-9 cursor-pointer rounded-control"
-                  value={banner.color ?? "#f3f3f3"}
-                  onChange={(event) =>
-                    updateBanner(index, { color: event.target.value })
-                  }
-                />
-              </TextField>
-              <TextField label="연결 주소" required>
+              <BannerMeasure
+                banner={banner}
+                onChange={(measure) => updateBanner(index, { measure })}
+              />
+              <TextField
+                label="연결 주소"
+                helperText="상품 하나로 연결하려면 /products/상품아이디"
+                required
+              >
                 <Input
                   value={banner.href}
                   onChange={(event) =>
@@ -248,7 +280,9 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => updateCollection(index, { image: undefined })}
+                    onClick={() =>
+                      updateCollection(index, { image: undefined })
+                    }
                   >
                     사진 제거
                   </Button>
@@ -300,9 +334,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() =>
-                    updateCollection(index, { productIds: [] })
-                  }
+                  onClick={() => updateCollection(index, { productIds: [] })}
                 >
                   선택 초기화
                 </Button>
@@ -368,6 +400,14 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               />
             </section>
           )}
+          <PhotoCardsEditor
+            draft={draft}
+            onChange={(patch) => setDraft((old) => ({ ...old, ...patch }))}
+          />
+          <VisitEditor
+            visit={draft.visit}
+            onChange={(visit) => setDraft((old) => ({ ...old, visit }))}
+          />
           <Button onClick={() => void settings.actions.save(draft)}>
             홈 콘텐츠 저장
           </Button>

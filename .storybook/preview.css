@@ -4,6 +4,16 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../src/app/fonts/HankenGroteskVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --font-hanken: "Hanken Grotesk";
+  --font-pretendard: "Pretendard";
+}
 body {
   font-family: "Pretendard", sans-serif;
 }

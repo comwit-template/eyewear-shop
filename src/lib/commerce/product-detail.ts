@@ -19,7 +19,7 @@ export const productDetailSchema = z.object({
     )
     .max(12)
     .default([]),
-  /** 옵션 값(예: 검정)에 붙이는 색과 사진. `value` 는 SKU 옵션 값과 같고 `image` 는 이 상품 사진 중 하나의 주소다. */
+  /** 옵션 값(예: 앰버)에 붙이는 색과 사진. 렌즈 색이면 견본 풍경을 이 색으로 물들인다. `value` 는 SKU 옵션 값과 같고 `image` 는 이 상품 사진 중 하나의 주소다. */
   swatches: z
     .array(
       z.object({
@@ -51,6 +51,21 @@ export const productDetailSchema = z.object({
       rows: z.array(z.array(cell).max(8)).max(20).default([]),
     })
     .default({ title: "", columns: [], rows: [] }),
+  /**
+   * 선글라스 치수(mm). 폭으로 고르기와 상세의 폭 눈금이 이 값을 쓴다. 비우면 폭으로 고르기에 나오지 않는다.
+   * `span` 은 첫 사진의 너비를 100으로 볼 때 선글라스가 차지하는 너비다. 여러 선글라스를 같은 비율로 놓을 때 쓴다.
+   */
+  frame: z
+    .object({
+      width: z.number().min(80).max(200),
+      lensWidth: z.number().min(10).max(200),
+      lensHeight: z.number().min(10).max(100),
+      bridge: z.number().min(0).max(40),
+      temple: z.number().min(80).max(200),
+      span: z.number().min(10).max(100),
+    })
+    .nullable()
+    .default(null),
   /** 맨 아래에 작게 나오는 안내. */
   notice: z.string().trim().max(300).default(""),
 });

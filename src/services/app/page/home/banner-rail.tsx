@@ -1,90 +1,151 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@comwit/ui/icons";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/lib/components/ui/button";
+import { shopInfo } from "@/lib/shop-info";
 import { storefrontText as text } from "@/lib/ui-text";
 import type { StorefrontView } from "@/lib/storefront";
 
-export function BannerRail({
-  banners,
-}: {
-  banners: StorefrontView["banners"];
-}) {
-  const rail = useRef<HTMLDivElement>(null);
+type Banner = StorefrontView["banners"][number];
+const nameOf = (banner: Banner) =>
+  banner.title || banner.product?.name || banner.alt;
+
+/**
+ * 흰 벽 앞의 정면 얼굴. 넘겨도 눈높이와 벽의 그림자 글씨는 그대로 있고 사람과 선글라스만 바뀐다.
+ * 눈높이의 가는 선 양끝에 폭과 이름, 가격이 붙는다. 손대지 않으면 아래 선이 다 찰 때마다 다음 사람으로 넘어간다
+ * (움직임을 줄인 기기에서는 넘어가지 않는다).
+ */
+export function BannerRail({ banners }: { banners: Banner[] }) {
+  const start = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [moved, setMoved] = useState(false);
+  const [seen, setSeen] = useState(false);
   const current = Math.min(index, banners.length - 1);
-  function step(direction: number) {
-    const el = rail.current;
-    if (!el?.clientWidth) return;
-    const next = (current + direction + banners.length) % banners.length;
-    el.scrollTo({
-      left: next * el.clientWidth,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-  }
+
+  // 나머지 얼굴은 첫 화면을 그린 뒤에 받는다.
+  useEffect(() => setSeen(true), []);
+
+  const show = (next: number) => {
+    setMoved(true);
+    setIndex((next + banners.length) % banners.length);
+  };
+  const choose = (next: number) => {
+    setAuto(false);
+    show(next);
+  };
   return (
-    <section aria-label={text.banners} className="relative">
-      <div
-        className="shop-banners"
-        ref={rail}
-        onScroll={(event) => {
-          const el = event.currentTarget;
-          if (el.clientWidth)
-            setIndex(Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
-        }}
-      >
-        {banners.map((banner, i) => (
-          <Link
-            key={banner.image.url + i}
-            href={banner.href}
-            className="shop-banner"
-            data-titled={banner.title ? true : undefined}
-            style={{ background: banner.color }}
-          >
-            {banner.title && (
-              <span className="shop-banner-text">
-                <strong>{banner.title}</strong>
-                {banner.text && <span>{banner.text}</span>}
-              </span>
-            )}
-            <img
-              src={banner.image.url}
-              width={banner.image.width}
-              height={banner.image.height}
-              alt={banner.title ? "" : banner.alt}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "auto"}
-            />
-          </Link>
-        ))}
-      </div>
+    <section
+      aria-label={text.banners}
+      className="md-hero"
+      data-auto={auto || undefined}
+      data-moved={moved || undefined}
+      onTouchStart={({ touches }) => {
+        start.current = { x: touches[0].clientX, y: touches[0].clientY };
+      }}
+      onTouchEnd={({ changedTouches }) => {
+        if (!start.current || banners.length < 2) return;
+        const x = changedTouches[0].clientX - start.current.x;
+        const y = changedTouches[0].clientY - start.current.y;
+        if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.5)
+          choose(current + (x < 0 ? 1 : -1));
+      }}
+    >
+      {banners.map((banner, i) => (
+        <Slide
+          key={banner.image.url + i}
+          banner={banner}
+          current={i === current}
+          load={i === 0 || seen}
+          first={i === 0}
+        />
+      ))}
+      <p className="md-shadow" aria-hidden="true">
+        {shopInfo.wordmark}
+      </p>
       {banners.length > 1 && (
-        <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-background/95 text-foreground shadow-sm">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={text.previousBanner}
-            onClick={() => step(-1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <span aria-live="polite" className="text-caption tabular-nums">
-            {current + 1} / {banners.length}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={text.nextBanner}
-            onClick={() => step(1)}
-          >
-            <ChevronRightIcon />
-          </Button>
+        <div className="md-pager">
+          {banners.map((banner, i) => (
+            <Button
+              key={banner.image.url + i}
+              variant="plain"
+              size="none"
+              aria-pressed={i === current}
+              onClick={() => choose(i)}
+            >
+              {nameOf(banner)}
+              <i aria-hidden="true" onAnimationEnd={() => show(i + 1)} />
+            </Button>
+          ))}
         </div>
       )}
     </section>
+  );
+}
+
+function Slide({
+  banner,
+  current,
+  load,
+  first,
+}: {
+  banner: Banner;
+  current: boolean;
+  load: boolean;
+  first: boolean;
+}) {
+  const { image, mobileImage, measure, product } = banner;
+  const width = product?.detail.frame?.width;
+  return (
+    <Link
+      href={banner.href}
+      className="md-slide"
+      data-current={current || undefined}
+      aria-label={nameOf(banner)}
+      aria-hidden={current ? undefined : true}
+      tabIndex={current ? undefined : -1}
+      style={
+        measure &&
+        ({
+          "--y": `${measure.y}%`,
+          "--half": measure.span / 200,
+          "--my": `${measure.mobileY}%`,
+          "--mhalf": measure.mobileSpan / 200,
+        } as CSSProperties)
+      }
+    >
+      {load && (
+        <picture>
+          {mobileImage && (
+            <source
+              media="(max-width: 560px)"
+              srcSet={mobileImage.url}
+              width={mobileImage.width}
+              height={mobileImage.height}
+            />
+          )}
+          <img
+            src={image.url}
+            width={image.width}
+            height={image.height}
+            alt={banner.alt}
+            fetchPriority={first ? "high" : "low"}
+          />
+        </picture>
+      )}
+      <span className="md-callout" data-measured={measure ? true : undefined}>
+        {measure && width && (
+          <span className="md-callout-width">
+            {width}
+            <small>mm</small>
+          </span>
+        )}
+        <span className="md-callout-name">
+          <b>{nameOf(banner)}</b>
+          <span>{product?.priceLabel ?? banner.text}</span>
+        </span>
+      </span>
+    </Link>
   );
 }

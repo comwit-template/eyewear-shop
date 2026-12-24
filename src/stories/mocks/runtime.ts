@@ -29,6 +29,7 @@ export function resetApiMocks(next: ApiMockOptions = {}) {
       orders: [],
       payments: [],
       customers: [],
+      visits: [],
       notifications: [],
       movements: {},
       cart: {},

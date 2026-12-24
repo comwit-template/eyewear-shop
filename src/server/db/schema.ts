@@ -495,3 +495,27 @@ export const storefrontContent = sqliteTable(
   },
   (t) => [uniqueIndex("storefront_content_slug_uq").on(t.slug)],
 );
+
+/** 매장 방문 예약. 상품은 예약한 때의 이름으로 남긴다. */
+export const visitRequests = sqliteTable(
+  "visit_requests",
+  {
+    id: id(),
+    requestKey: text("request_key").notNull(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    visitDate: text("visit_date").notNull(),
+    visitTime: text("visit_time").notNull(),
+    products: text("products").notNull(),
+    status: text("status", { enum: ["requested", "confirmed", "cancelled"] })
+      .notNull()
+      .default("requested"),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("visits_request_uq").on(t.requestKey),
+    index("visits_slot_idx").on(t.visitDate, t.visitTime, t.status),
+    index("visits_status_idx").on(t.status, t.visitDate, t.visitTime),
+    index("visits_phone_idx").on(t.phone, t.visitDate),
+  ],
+);

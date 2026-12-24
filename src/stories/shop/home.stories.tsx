@@ -3,10 +3,13 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Suspense } from "react";
 import Home, {
+  HomeLens,
+  HomeWidth,
   NewArrivals,
   NewArrivalsSkeleton,
 } from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
+import { emptyStorefront } from "@/lib/storefront";
 import { product, sampleStore } from "../fixtures";
 const meta = {
   title: "쇼핑몰/홈",
@@ -17,6 +20,16 @@ const meta = {
         newArrivals={
           <Suspense fallback={<NewArrivalsSkeleton />}>
             <NewArrivals />
+          </Suspense>
+        }
+        width={
+          <Suspense fallback={null}>
+            <HomeWidth />
+          </Suspense>
+        }
+        lens={
+          <Suspense fallback={null}>
+            <HomeLens />
           </Suspense>
         }
       />
@@ -36,7 +49,7 @@ export const ManagedCollection: Story = {
     apiMock: {
       data: {
         storefront: {
-          banners: [],
+          ...emptyStorefront(),
           collections: [
             { title: "관리자가 등록한 진열", productIds: [product.id] },
           ],
@@ -73,6 +86,7 @@ export const ManagedBanners: Story = {
     apiMock: {
       data: {
         storefront: {
+          ...emptyStorefront(),
           banners: [
             exampleBanner("첫 배너", "#354a63", "/products"),
             {
@@ -91,12 +105,14 @@ export const ManagedBanners: Story = {
     const region = within(
       await canvas.findByRole("region", { name: "스토어 배너" }),
     );
-    await expect(region.getAllByRole("img")).toHaveLength(2);
-    await expect(region.queryByAltText("비공개 배너")).toBeNull();
-    await userEvent.click(region.getByRole("button", { name: "다음 배너" }));
-    await expect(await region.findByText("2 / 2")).toBeVisible();
+    // 꺼 둔 배너는 이름 줄에도, 큰 사진에도 없다.
+    await expect(region.getAllByRole("button")).toHaveLength(2);
     await expect(
-      region.getByRole("link", { name: "두 번째 배너" }),
+      region.queryByRole("link", { name: "비공개 배너" }),
+    ).toBeNull();
+    await userEvent.click(region.getByRole("button", { name: "두 번째 배너" }));
+    await expect(
+      await region.findByRole("link", { name: "두 번째 배너" }),
     ).toHaveAttribute("href", "/products/" + product.id);
   },
 };

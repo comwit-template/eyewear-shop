@@ -9,3 +9,4 @@ export { CommerceError } from "./commerce-support";
 export * as notificationRepository from "./notifications";
 
 export * as storefrontRepository from "./storefront";
+export * as visitRepository from "./visits";

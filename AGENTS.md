@@ -31,8 +31,8 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
-- Until then, change products, detail pages, banners and home sections in
-  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
+- Until then, change products, frame measurements, banners, landscapes, worn
+  photos, still lifes and store visits in `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
   opening hours and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
@@ -43,14 +43,15 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 우리 브랜드에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 브랜드 이름:
+  > 파는 선글라스와 가격:
+  > 테 폭과 렌즈 색:
+  > 매장 주소와 여는 시간:
+  > 배송비와 출고일:
+  > 사업자 정보와 통신판매업 신고번호:
+  > 고객센터 연락처:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -62,13 +63,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,9 +272,28 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
+The home opens with frontal faces (`banner-rail.tsx`). The wall, the eye height and the shadow
+word stay while the person and the sunglasses change. A banner linked to `/products/{id}` shows that
+product's name, price and width, so they are never typed twice. Every banner has a 16:7 picture, a 4:5
+`mobileImage` and `measure` (eye height and sunglass width in percent of each picture); the
+sunglasses must sit in the horizontal centre of the picture.
+
+"폭으로 고르기" (`src/lib/commerce/frame-fit.ts`) compares `products.detail.frame.width` with the
+width the visitor entered. `frame.span` says how much of the first photo the sunglasses fill, so all
+of them stand at the same real scale. Change the rule only together with `tests/frame-fit.test.ts`.
+
+"렌즈 색으로 본 풍경" tints `views` of the home document with the option's swatch color. It shows a
+feeling of color only. Never state UV, polarization or light transmission the owner has not confirmed.
+
+"매장" books store visits (`src/lib/visit.ts`, table `visit_requests`, admin 매장 방문). The rules
+(times, closed days, capacity) are `visit` in the home document.
+
+Sell non-prescription sunglasses only. Never add a prescription, diopter or contact lens option,
+field or inquiry: selling them online is prohibited (의료기사 등에 관한 법률 제12조 제5항).
+
 A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
-products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
+swatches, facts, table, notice. Worn photos and still lifes live in
+the home document (`src/lib/storefront.ts`). Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 
 <!-- comwit:payment-setup -->

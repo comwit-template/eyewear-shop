@@ -7,6 +7,7 @@ import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
 import type { ProductDetail, ProductInput } from "@/lib/commerce";
 import { ImageField } from "@/services/admin/_components";
+import { FrameEditor } from "./frame-editor";
 
 type Table = ProductDetail["table"];
 const tableToText = ({ columns, rows }: Table) =>
@@ -41,7 +42,7 @@ export function DetailEditor({
   draft: ProductInput;
   onChange(draft: ProductInput): void;
 }) {
-  const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { scenes, swatches, facts, table, notice, frame } = draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
@@ -160,8 +161,7 @@ export function DetailEditor({
                 onClick={() =>
                   update({
                     swatches: replace(swatches, index, {
-                      image:
-                        swatch.image === image.url ? undefined : image.url,
+                      image: swatch.image === image.url ? undefined : image.url,
                     }),
                   })
                 }
@@ -197,7 +197,8 @@ export function DetailEditor({
           </div>
         ) : null}
         <p className="text-body-sm text-muted-foreground">
-          SKU 옵션 값을 고르면 그 옵션을 선택했을 때 연결한 사진이 나옵니다.
+          SKU 옵션 값을 고르면 그 옵션을 선택했을 때 연결한 사진이 나오고,
+          풍경이 이 색으로 물듭니다.
         </p>
       </Group>
 
@@ -206,7 +207,7 @@ export function DetailEditor({
           <div key={index} className="grid grid-cols-[1fr_2fr_auto] gap-3">
             <Input
               aria-label={`정보 ${index + 1} 이름`}
-              placeholder="소재"
+              placeholder="자외선 차단율"
               maxLength={30}
               value={fact.name}
               onChange={(event) =>
@@ -218,7 +219,7 @@ export function DetailEditor({
             />
             <Input
               aria-label={`정보 ${index + 1} 내용`}
-              placeholder="면 100%"
+              placeholder="시험 자료에 적힌 값"
               maxLength={200}
               value={fact.value}
               onChange={(event) =>
@@ -268,10 +269,20 @@ export function DetailEditor({
             value={tableText}
             onChange={(event) => {
               setTableText(event.target.value);
-              update({ table: { ...table, ...textToTable(event.target.value) } });
+              update({
+                table: { ...table, ...textToTable(event.target.value) },
+              });
             }}
           />
         </TextField>
+      </Group>
+
+      <Group title="선글라스 치수">
+        <FrameEditor
+          frame={frame}
+          photo={draft.images[0]}
+          onChange={(frame) => update({ frame })}
+        />
       </Group>
 
       <TextField label="맨 아래 안내" helperText="비우면 나오지 않습니다.">

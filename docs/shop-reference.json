@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "877c8095acbef5491562a287b5f31f0db19685360e9e2880bb3322a9fabbb6ff",
+    "src/server/db/schema.ts": "64289bd752f0a50ad47e8a50b7dcdf73cf4a49bb380dc0db78b4a71623962aef",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -2475,6 +2475,113 @@
       ]
     },
     {
+      "name": "visit_requests",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "request_key",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "visit_date",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "visit_time",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "products",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "visits_request_uq",
+          "unique": true,
+          "columns": [
+            "request_key"
+          ]
+        },
+        {
+          "name": "visits_slot_idx",
+          "unique": false,
+          "columns": [
+            "visit_date",
+            "visit_time",
+            "status"
+          ]
+        },
+        {
+          "name": "visits_status_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "visit_date",
+            "visit_time"
+          ]
+        },
+        {
+          "name": "visits_phone_idx",
+          "unique": false,
+          "columns": [
+            "phone",
+            "visit_date"
+          ]
+        }
+      ]
+    },
+    {
       "name": "webhook_events",
       "columns": [
         {
@@ -2631,7 +2738,12 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/(top-level)/cart/page.tsx",
+      "file": "src/app/(admin)/admin/(dashboard)/visits/page.tsx",
+      "path": "/admin/visits",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/cart/page.tsx",
       "path": "/cart",
       "intercepted": false
     },
@@ -2668,6 +2780,16 @@
     {
       "file": "src/app/(app)/(entry)/signup/page.tsx",
       "path": "/signup",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/visit/page.tsx",
+      "path": "/visit",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/width/page.tsx",
+      "path": "/width",
       "intercepted": false
     }
   ]

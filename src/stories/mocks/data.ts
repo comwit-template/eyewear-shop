@@ -1,4 +1,5 @@
 import { emptyStorefront, type StorefrontInput } from "@/lib/storefront";
+import type { VisitView } from "@/lib/visit";
 import { kstCompactDateTime } from "@/lib/kst";
 import type {
   CategoryView,
@@ -19,6 +20,7 @@ import {
   customer,
   settings,
   dashboard,
+  visit,
 } from "../fixtures";
 
 export type MockData = {
@@ -28,6 +30,7 @@ export type MockData = {
   orders: OrderView[];
   payments: PaymentView[];
   customers: CustomerView[];
+  visits: VisitView[];
   notifications: NotificationView[];
   movements: Record<string, MovementView[]>;
   cart: Record<string, number>;
@@ -52,6 +55,7 @@ export function createMockData(): MockData {
     orders: [order],
     payments: [payment],
     customers: [customer],
+    visits: [visit],
     movements: {},
     cart: { [product.skus[0].id]: 2 },
     storefront: emptyStorefront(),

@@ -6,6 +6,10 @@ const state = vi.hoisted(() => ({
   home: {
     name: "Shop",
     banners: [],
+    views: [],
+    visit: null,
+    closeups: [],
+    looks: [],
     collections: [],
     categories: [],
   } as StorefrontView,
@@ -26,6 +30,10 @@ it("puts administrator banners before the real shopping content and omits the ba
         enabled: true,
       },
     ],
+    views: [],
+    visit: null,
+    closeups: [],
+    looks: [],
     collections: [],
     categories: [
       {
@@ -54,7 +62,7 @@ it("puts administrator banners before the real shopping content and omits the ba
   expect(html).toContain('href="/products"');
   state.home.banners = [];
   const empty = render();
-  expect(empty).not.toContain("shop-banners");
+  expect(empty).not.toContain("md-hero");
   expect(empty).not.toContain("<img");
   expect(empty).toContain('data-testid="products"');
 });

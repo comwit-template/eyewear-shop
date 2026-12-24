@@ -19,283 +19,313 @@ export type SampleItem = {
   scenes?: { image: string; title: string; text: string }[];
   facts?: [name: string, value: string][];
   table?: { title: string; columns: string[]; rows: string[][] };
+  /** 치수(mm). `span` 은 앞모습 사진에서 선글라스가 차지하는 너비(%)다. */
+  frame?: {
+    width: number;
+    lensWidth: number;
+    lensHeight: number;
+    bridge: number;
+    temple: number;
+    span: number;
+  };
 };
 
-/** 견본 사진의 크기. 여기 없는 파일은 정사각형 상품 사진(1000×1000)으로 본다. */
-export const pictureSizes: Record<string, [width: number, height: number]> = {
-  "scene-kitchen.svg": [1200, 900],
-  "scene-desk.svg": [1200, 900],
-  "scene-living.svg": [1200, 900],
-  "scene-bag.svg": [1200, 900],
-  "section-desk.svg": [1200, 1500],
-  "banner-1.svg": [1920, 720],
-  "banner-2.svg": [1920, 720],
-  "banner-3.svg": [1920, 720],
-};
+/** 견본 사진의 크기. 여기 없는 파일은 3:2 상품 사진(1080×720)으로 본다. */
+export const pictureSize = (file: string): [width: number, height: number] =>
+  /-(worn|tall)\./.test(file)
+    ? [1080, 1350]
+    : /-wide\./.test(file)
+      ? [2240, 980]
+      : /^still-/.test(file)
+        ? [792, 990]
+        : /^view-/.test(file)
+          ? [1672, 940]
+          : /^store\./.test(file)
+            ? [1536, 1024]
+            : [1080, 720];
+/** 목록에서 쓰는 작은 사진이 `-s` 를 붙여 함께 있는 파일. */
+export const hasThumb = (file: string) =>
+  /^[a-z]+(-green|-smoke)?\.webp$/.test(file) && !/^store\./.test(file);
 
 export const categories = [
-  { id: "kitchen", name: "주방", image: "scene-kitchen.svg" },
-  { id: "desk", name: "문구", image: "scene-desk.svg" },
-  { id: "living", name: "생활", image: "scene-living.svg" },
-  { id: "bag", name: "가방", image: "scene-bag.svg" },
+  { id: "square", name: "각진 테", image: "noon.webp" },
+  { id: "round", name: "둥근 테", image: "lido.webp" },
+  { id: "metal", name: "금속 테", image: "meridian.webp" },
+  { id: "bold", name: "크게 쓰는 테", image: "glare.webp" },
 ];
 
-export const items: SampleItem[] = [
-  {
-    id: "mug",
-    name: "데일리 머그컵",
-    category: "kitchen",
-    price: 14000,
-    description: "손에 편하게 잡히는 350ml 머그컵이에요.",
-    images: ["mug.svg", "mug-2.svg"],
-    options: [{ name: "색상", values: ["아이보리", "그린"] }],
-    swatches: [
-      { value: "아이보리", color: "#f7f5f0", image: "mug.svg" },
-      { value: "그린", color: "#7f9f8b", image: "mug-2.svg" },
+/** 렌즈 색. 상세와 홈의 견본 풍경을 이 색으로 물들인다. */
+const LENS = {
+  앰버: "#d58a34",
+  브라운: "#a5714a",
+  스모크: "#8b8b88",
+  그린: "#7d9a80",
+} as const;
+type Lens = keyof typeof LENS;
+const SUFFIX: Partial<Record<Lens, string>> = {
+  그린: "green",
+  스모크: "smoke",
+};
+
+/** 앞모습 사진은 모두 너비 180mm 를 담아 선글라스끼리 실제 비율로 놓인다. */
+const PHOTO_WIDTH = 180;
+/** 성능과 인증은 지어내지 않는다. 파는 사람이 확인한 값으로 바꾼다. */
+const TO_CONFIRM = "판매자가 확인해서 적을 자리예요";
+
+const sunglass = ({
+  id,
+  rim,
+  lenses,
+  size: [width, lensWidth, lensHeight, bridge, temple],
+  ...item
+}: Pick<
+  SampleItem,
+  "id" | "name" | "category" | "price" | "description" | "soldOut" | "scenes"
+> & {
+  rim: string;
+  /** 첫 색이 기본 사진의 렌즈다. 나머지는 `{id}-green.webp` 처럼 색 사진이 따로 있다. */
+  lenses: [Lens, ...Lens[]];
+  size: [
+    width: number,
+    lensWidth: number,
+    lensHeight: number,
+    bridge: number,
+    temple: number,
+  ];
+}): SampleItem => {
+  const photo = (lens: Lens, index: number) =>
+    index ? `${id}-${SUFFIX[lens]}.webp` : `${id}.webp`;
+  return {
+    ...item,
+    id,
+    images: [
+      `${id}.webp`,
+      `${id}-side.webp`,
+      `${id}-worn.webp`,
+      ...lenses.slice(1).map((lens) => `${id}-${SUFFIX[lens]}.webp`),
     ],
-    scenes: [
-      {
-        image: "scene-kitchen.svg",
-        title: "아침마다 꺼내 쓰는 컵",
-        text: "어떤 식탁에도 어울리는 차분한 두 가지 색이에요.",
-      },
-    ],
-    facts: [
-      ["소재", "도자기"],
-      ["용량", "350ml"],
-      ["세척", "식기세척기 사용 가능"],
-    ],
-    table: {
-      title: "크기",
-      columns: ["구분", "지름", "높이"],
-      rows: [["머그컵", "8.5cm", "9.5cm"]],
+    options: [{ name: "렌즈", values: lenses }],
+    swatches: lenses.map((lens, index) => ({
+      value: lens,
+      color: LENS[lens],
+      image: photo(lens, index),
+    })),
+    frame: {
+      width,
+      lensWidth,
+      lensHeight,
+      bridge,
+      temple,
+      span: Math.round((width / PHOTO_WIDTH) * 1000) / 10,
     },
-  },
-  {
-    id: "plate",
-    name: "둥근 접시",
-    category: "kitchen",
-    price: 16000,
-    description: "한 끼를 담기 좋은 둥근 접시예요.",
-    images: ["plate.svg"],
-    options: [{ name: "크기", values: ["작은 접시", "큰 접시"] }],
-    facts: [["소재", "도자기"]],
     table: {
-      title: "크기",
-      columns: ["구분", "지름"],
+      title: "치수",
+      columns: ["전체 폭", "렌즈 폭", "렌즈 높이", "코 다리", "안경다리"],
       rows: [
-        ["작은 접시", "18cm"],
-        ["큰 접시", "25cm"],
+        [width, lensWidth, lensHeight, bridge, temple].map((mm) => `${mm}mm`),
       ],
     },
-  },
-  {
-    id: "bottle",
-    name: "가벼운 물병",
-    category: "kitchen",
-    price: 19000,
-    description: "가방에 넣고 다니기 좋은 500ml 물병이에요.",
-    images: ["bottle.svg", "bottle-2.svg"],
-    options: [{ name: "색상", values: ["블루", "코랄"] }],
-    soldOut: ["코랄"],
-    swatches: [
-      { value: "블루", color: "#8fb0c9", image: "bottle.svg" },
-      { value: "코랄", color: "#e4a58f", image: "bottle-2.svg" },
-    ],
     facts: [
-      ["소재", "트라이탄"],
-      ["용량", "500ml"],
+      ["테", rim],
+      ["렌즈", `${lenses.join(", ")} · 도수 없음`],
+      ["자외선 차단율", TO_CONFIRM],
+      ["안전기준 표시", TO_CONFIRM],
+      ["원산지", TO_CONFIRM],
     ],
-  },
-  {
-    id: "notebook",
-    name: "줄 노트",
-    category: "desk",
-    price: 8000,
-    description: "펼치면 평평하게 놓이는 A5 줄 노트예요.",
-    images: ["notebook.svg", "notebook-2.svg"],
-    options: [{ name: "색상", values: ["오렌지", "네이비"] }],
-    swatches: [
-      { value: "오렌지", color: "#c96f4a", image: "notebook.svg" },
-      { value: "네이비", color: "#4f6f8f", image: "notebook-2.svg" },
-    ],
-    scenes: [
-      {
-        image: "scene-desk.svg",
-        title: "책상 위에 늘 두는 노트",
-        text: "하루를 적기 좋은 128쪽이에요.",
-      },
-    ],
-    facts: [
-      ["크기", "A5"],
-      ["쪽수", "128쪽"],
-    ],
-  },
-  {
-    id: "pencil",
-    name: "연필 세 자루",
-    category: "desk",
-    price: 4500,
-    description: "부드럽게 써지는 2B 연필 세 자루예요.",
-    images: ["pencil.svg"],
-    facts: [
-      ["구성", "3자루"],
-      ["심", "2B"],
-    ],
-  },
-  {
-    id: "lamp",
-    name: "책상 조명",
-    category: "desk",
-    price: 48000,
-    description: "눈부심 없이 은은하게 비추는 조명이에요.",
-    images: ["lamp.svg"],
-    facts: [
-      ["높이", "42cm"],
-      ["전구", "E26, 포함"],
-    ],
-  },
-  {
-    id: "blanket",
-    name: "포근한 담요",
-    category: "living",
-    price: 39000,
-    description: "소파에 걸쳐 두기 좋은 도톰한 담요예요.",
-    images: ["blanket.svg", "blanket-2.svg"],
-    options: [{ name: "색상", values: ["베이지", "그레이"] }],
-    swatches: [
-      { value: "베이지", color: "#c9b79c", image: "blanket.svg" },
-      { value: "그레이", color: "#8da0a8", image: "blanket-2.svg" },
-    ],
-    scenes: [
-      {
-        image: "scene-living.svg",
-        title: "거실에 두는 한 장",
-        text: "무릎을 덮기에도, 낮잠을 자기에도 넉넉해요.",
-      },
-    ],
-    facts: [
-      ["소재", "면 100%"],
-      ["크기", "130 × 170cm"],
-    ],
-  },
-  {
-    id: "pot",
-    name: "작은 화분",
-    category: "living",
-    price: 22000,
-    description: "햇빛이 드는 창가에 두기 좋은 화분이에요.",
-    images: ["pot.svg"],
-    facts: [
-      ["소재", "토분"],
-      ["지름", "14cm"],
-    ],
-  },
-  {
-    id: "clock",
-    name: "벽시계",
-    category: "living",
-    price: 32000,
-    description: "초침 소리가 나지 않는 벽시계예요.",
-    images: ["clock.svg"],
-    facts: [["지름", "28cm"]],
-  },
-  {
-    id: "tote",
-    name: "면 에코백",
-    category: "bag",
-    price: 18000,
-    description: "장 볼 때도, 가볍게 나갈 때도 편한 가방이에요.",
-    images: ["tote.svg", "tote-2.svg"],
-    options: [{ name: "색상", values: ["내추럴", "카키"] }],
-    swatches: [
-      { value: "내추럴", color: "#e9dfc9", image: "tote.svg" },
-      { value: "카키", color: "#5f6b5c", image: "tote-2.svg" },
-    ],
-    facts: [["소재", "면 100%"]],
-  },
-  {
-    id: "pouch",
-    name: "지퍼 파우치",
-    category: "bag",
-    price: 12000,
-    description: "작은 물건을 모아 두는 파우치예요.",
-    images: ["pouch.svg"],
-    facts: [["크기", "22 × 14cm"]],
-  },
-  {
-    id: "backpack",
-    name: "매일 메는 배낭",
-    category: "bag",
-    price: 69000,
-    description: "노트북까지 들어가는 18L 배낭이에요.",
-    images: ["backpack.svg", "backpack-2.svg"],
-    options: [{ name: "색상", values: ["블루", "브라운"] }],
-    swatches: [
-      { value: "블루", color: "#5d7391", image: "backpack.svg" },
-      { value: "브라운", color: "#c58a4e", image: "backpack-2.svg" },
-    ],
-    scenes: [
-      {
-        image: "scene-bag.svg",
-        title: "출근길에도 주말에도",
-        text: "앞주머니에 자주 꺼내는 물건을 넣어 두세요.",
-      },
-    ],
-    facts: [
-      ["용량", "18L"],
-      ["무게", "620g"],
-    ],
-  },
+  };
+};
+
+export const items: SampleItem[] = [
+  sunglass({
+    id: "noon",
+    name: "Noon",
+    category: "square",
+    price: 189000,
+    description: "윗선을 곧게 그은 두꺼운 검정 테예요.",
+    rim: "검정, 유광",
+    lenses: ["앰버", "그린", "스모크"],
+    size: [146, 56, 44, 18, 145],
+  }),
+  sunglass({
+    id: "curb",
+    name: "Curb",
+    category: "square",
+    price: 198000,
+    description: "빛이 테를 지나가며 꿀색으로 번져요.",
+    rim: "꿀색, 반투명",
+    lenses: ["앰버"],
+    size: [144, 50, 45, 20, 145],
+  }),
+  sunglass({
+    id: "lido",
+    name: "Lido",
+    category: "round",
+    price: 178000,
+    description: "크고 동그란 렌즈에 가는 검정 테를 둘렀어요.",
+    rim: "검정, 유광",
+    lenses: ["앰버", "그린"],
+    size: [140, 52, 52, 20, 145],
+  }),
+  sunglass({
+    id: "glare",
+    name: "Glare",
+    category: "bold",
+    price: 228000,
+    description: "두 눈을 한 장으로 덮는 렌즈예요.",
+    rim: "테 없음, 다리는 무광 검정",
+    lenses: ["앰버", "스모크"],
+    soldOut: ["스모크"],
+    size: [152, 140, 50, 0, 140],
+  }),
+  sunglass({
+    id: "awning",
+    name: "Awning",
+    category: "bold",
+    price: 192000,
+    description: "윗선은 반듯하고 아래는 반달처럼 둥글어요.",
+    rim: "짙은 호피",
+    lenses: ["브라운"],
+    size: [150, 58, 42, 17, 145],
+  }),
+  sunglass({
+    id: "sill",
+    name: "Sill",
+    category: "square",
+    price: 168000,
+    description: "눈높이에 가로로 길게 걸리는 낮은 테예요.",
+    rim: "검정, 무광",
+    lenses: ["스모크"],
+    size: [142, 56, 26, 18, 140],
+  }),
+  sunglass({
+    id: "meridian",
+    name: "Meridian",
+    category: "metal",
+    price: 158000,
+    description: "가는 은색 철사로 만든 작은 타원이에요.",
+    rim: "은색, 무광 금속",
+    lenses: ["스모크"],
+    size: [132, 48, 32, 21, 140],
+  }),
+  sunglass({
+    id: "veranda",
+    name: "Veranda",
+    category: "round",
+    price: 184000,
+    description: "바깥쪽이 살짝 올라가고 렌즈 색은 아래로 옅어져요.",
+    rim: "검정, 유광",
+    lenses: ["앰버"],
+    size: [141, 54, 43, 17, 140],
+  }),
+  sunglass({
+    id: "dune",
+    name: "Dune",
+    category: "round",
+    price: 176000,
+    description: "모래색 반투명 테라 얼굴에 부드럽게 앉아요.",
+    rim: "모래색, 반투명",
+    lenses: ["브라운"],
+    size: [138, 49, 43, 20, 145],
+  }),
+  sunglass({
+    id: "blind",
+    name: "Blind",
+    category: "metal",
+    price: 162000,
+    description: "모서리를 여섯 번 접은 얇은 금속 테예요.",
+    rim: "검정, 무광 금속",
+    lenses: ["그린"],
+    size: [136, 51, 41, 19, 140],
+  }),
+  sunglass({
+    id: "parasol",
+    name: "Parasol",
+    category: "bold",
+    price: 206000,
+    description: "얼굴에 그늘을 넓게 드리우는 커다란 상아색 테예요.",
+    rim: "상아색, 유광",
+    lenses: ["스모크"],
+    size: [148, 58, 52, 18, 145],
+  }),
+  sunglass({
+    id: "shade",
+    name: "Shade",
+    category: "round",
+    price: 172000,
+    description: "윗부분만 살짝 눌러 둥근 테가 편안해 보여요.",
+    rim: "밝은 호피",
+    lenses: ["그린"],
+    size: [134, 47, 43, 21, 145],
+  }),
 ];
 
-/** `category` 나 `product` 하나를 고르면 그 화면으로 이어진다. */
+/** 얼굴 사진도 선글라스가 넓을수록 넓게 찍혀 있다. */
+const SPANS: Record<string, { span: number; mobileSpan: number }> = {
+  noon: { span: 22, mobileSpan: 58 },
+  curb: { span: 21.7, mobileSpan: 57.2 },
+  lido: { span: 21.1, mobileSpan: 55.6 },
+  glare: { span: 21.6, mobileSpan: 53.8 },
+};
+/** 홈 첫 화면. 눈높이(`y`)와 선글라스 너비(`span`)는 사진에서 잰 값(%)이다. 이름, 가격, 폭은 연결한 상품을 따라간다. */
 export const banners: {
   image: string;
-  color: string;
+  mobileImage?: string;
   title: string;
-  text: string;
-  category?: string;
-  product?: string;
-}[] = [
-  {
-    image: "banner-1.svg",
-    color: "#e9e4d9",
-    title: "매일 쓰는 물건부터",
-    text: "주방에 두고 자주 꺼내 쓰는 것들을 모았어요.",
-    category: "kitchen",
-  },
-  {
-    image: "banner-2.svg",
-    color: "#dfe5ea",
-    title: "책상을 새로 정리할 때",
-    text: "쓰고 그리고 비추는 문구를 골라보세요.",
-    category: "desk",
-  },
-  {
-    image: "banner-3.svg",
-    color: "#e2e8df",
-    title: "가볍게 메고 나가요",
-    text: "노트북까지 들어가는 18L 배낭이에요.",
-    product: "backpack",
-  },
+  product: string;
+  measure: { y: number; span: number; mobileY: number; mobileSpan: number };
+}[] = ["noon", "curb", "lido", "glare"].map((id) => ({
+  image: `${id}-wide.webp`,
+  mobileImage: `${id}-tall.webp`,
+  title: "",
+  product: id,
+  measure: { ...SPANS[id], y: 45, mobileY: 46 },
+}));
+
+/** 렌즈 색으로 물들여 보는 풍경. */
+export const views = [
+  { image: "view-sea.webp", title: "바다" },
+  { image: "view-street.webp", title: "골목" },
 ];
 
-export const sections: { title: string; image?: string; items: string[] }[] = [
-  {
-    title: "주방에서 매일",
-    items: ["mug", "plate", "bottle", "pot"],
-  },
-  {
-    title: "책상 위의 한 벌",
-    image: "section-desk.svg",
-    items: ["lamp", "notebook", "pencil", "clock"],
-  },
-  {
-    title: "나갈 때 챙겨요",
-    items: ["tote", "backpack", "pouch", "bottle"],
-  },
+/** 한낮의 정물. 누르면 사진 속 선글라스로 간다. */
+export const closeups = [
+  { image: "still-noon.webp", title: "Noon", product: "noon" },
+  { image: "still-curb.webp", title: "Curb", product: "curb" },
+  { image: "still-lido.webp", title: "Lido", product: "lido" },
+  { image: "still-awning.webp", title: "Awning", product: "awning" },
 ];
+
+/** 쓴 모습. 상세의 착용 사진과 같은 사진이다. */
+export const looks: { image: string; title: string; items: string[] }[] = [
+  "awning",
+  "sill",
+  "meridian",
+  "blind",
+  "veranda",
+  "dune",
+  "parasol",
+  "shade",
+].map((id) => ({
+  image: `${id}-worn.webp`,
+  title: items.find((item) => item.id === id)!.name,
+  items: [id],
+}));
+
+export const sections: { title: string; image?: string; items: string[] }[] =
+  [];
+
+/** 매장 안내와 방문 예약. 0이 일요일이다. */
+export const visit = {
+  image: "store.webp",
+  title: "써 보고 고르기",
+  text: "고른 선글라스를 꺼내 두고 기다릴게요.",
+  address: "서울시 견본구 한낮로 12, 1층",
+  hours: "12:00–19:00, 월요일 휴무",
+  times: ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
+  closedDays: [1],
+  capacity: 1,
+  days: 14,
+};
 
 export const detailNotice =
-  "견본 상품이에요. 그림, 가격, 재고를 실제 상품으로 바꿔주세요.";
+  "견본 상품이에요. 사진은 AI로 만들었고 가격, 치수, 재고는 예시예요. 실제 상품으로 바꿔 주세요.";
