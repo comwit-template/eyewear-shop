@@ -24,6 +24,7 @@ export function BannerRail({ banners }: { banners: Banner[] }) {
   const [seen, setSeen] = useState(false);
   const current = Math.min(index, banners.length - 1);
 
+  const active = banners[current];
   // 나머지 얼굴은 첫 화면을 그린 뒤에 받는다.
   useEffect(() => setSeen(true), []);
 
@@ -79,6 +80,15 @@ export function BannerRail({ banners }: { banners: Banner[] }) {
             </Button>
           ))}
         </div>
+      )}
+      {active?.measure && active.product?.detail.frame && (
+        <Link
+          href="/width"
+          className="md-find-width md-link"
+          style={{ top: `${active.measure.y}%` }}
+        >
+          {text.widthLead} <span aria-hidden="true">→</span>
+        </Link>
       )}
     </section>
   );

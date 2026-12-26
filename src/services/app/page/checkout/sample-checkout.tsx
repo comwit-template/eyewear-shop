@@ -20,9 +20,10 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
   if (!cart.data) return null;
   if (!cart.data.items.length)
@@ -30,7 +31,7 @@ export function SampleCheckout() {
       <main className="md-panel">
         <h1 className="shop-page-title">주문서</h1>
         <div className="shop-empty">
-          <p>담은 선글라스가 없어요.</p>
+          <p>장바구니가 비어 있습니다.</p>
           <Button asChild>
             <Link href="/products">선글라스 둘러보기</Link>
           </Button>
@@ -54,7 +55,10 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        <h2>배송지</h2>
+        <h2>배송지 (선택)</h2>
+        <p className="md-note">
+          {text.sampleOrder} 배송지는 저장하지 않습니다.
+        </p>
         <AddressFields />
         <Button
           className="md-wide"
@@ -65,9 +69,7 @@ export function SampleCheckout() {
         >
           {cart.data.totalLabel} 견본 주문하기
         </Button>
-        <p className="md-note">
-          {text.sampleOrder} 적은 배송지는 저장하지 않아요.
-        </p>
+        {error && <p role="alert">{error}</p>}
       </form>
     </main>
   );

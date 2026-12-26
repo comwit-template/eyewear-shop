@@ -7,6 +7,7 @@ import { sampleData } from "./catalog";
 
 const SHIPPING_FEE = 3000;
 const FREE_SHIPPING_FROM = 300000;
+export const sampleShippingGuide = `배송비 ${formatMoney(SHIPPING_FEE)} · 상품 금액 ${formatMoney(FREE_SHIPPING_FROM)} 이상 무료`;
 const CART = "sample-shop:cart";
 const ORDERS = "sample-shop:orders";
 
@@ -74,7 +75,7 @@ export const sampleCart: CartAPI = {
     if (!sku || !Number.isInteger(quantity) || quantity < 0)
       throw new Error("수량을 확인해 주세요.");
     if (quantity > sku.available)
-      throw new Error(`한 번에 ${sku.available}개까지 담을 수 있어요.`);
+      throw new Error(`최대 ${sku.available}개까지 담을 수 있습니다.`);
     const { [skuId]: _previous, ...rest } = quantities();
     write(CART, quantity ? { ...rest, [skuId]: quantity } : rest);
   },
@@ -98,7 +99,7 @@ export const sampleOrders: CustomerOrdersAPI & {
   },
   async find(id) {
     const order = savedOrders().find((entry) => entry.id === id);
-    if (!order) throw new Error("주문을 찾을 수 없어요.");
+    if (!order) throw new Error("견본 주문 내역이 없습니다.");
     return order;
   },
   async cancel(id) {
@@ -137,7 +138,7 @@ export const sampleOrders: CustomerOrdersAPI & {
         name: "",
         phone: "",
         postalCode: "",
-        address: "견본 주문은 배송하지 않아요.",
+        address: "배송지 저장 안 함",
         detail: "",
         memo: "",
       },

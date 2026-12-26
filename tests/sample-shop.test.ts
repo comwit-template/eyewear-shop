@@ -81,6 +81,30 @@ it("filters by category and searches names without spaces", async () => {
   expect(await sampleCatalog.find("없는 상품")).toBeNull();
 });
 
+it("keeps the selected lens and quantity across the shipping threshold", async () => {
+  browser();
+  const green = products
+    .find((p) => p.id === "lido")!
+    .skus.find((sku) => sku.optionLabel === "그린")!;
+  await sampleCart.setQuantity(green.id, 1);
+  expect(await sampleCart.find()).toMatchObject({
+    shippingFee: 3000,
+    total: 181000,
+  });
+  await sampleCart.setQuantity(green.id, 2);
+  const id = await sampleOrders.place();
+  expect(await sampleOrders.find(id)).toMatchObject({
+    items: [
+      { name: "Lido", optionLabel: "그린", quantity: 2, unitPrice: 178000 },
+    ],
+    shippingFee: 0,
+    total: 356000,
+    paymentStatus: "sample",
+    payment: null,
+    shipment: null,
+  });
+});
+
 it.each([
   ["saved", false],
   ["blocked", true],
@@ -96,7 +120,7 @@ it.each([
     expect(cart.total).toBe(cart.subtotal + cart.shippingFee);
     await expect(
       sampleCart.setQuantity(products[0].skus[0].id, 1000),
-    ).rejects.toThrow("까지 담을 수 있어요");
+    ).rejects.toThrow("까지 담을 수 있습니다");
 
     const id = await sampleOrders.place();
     expect((await sampleCart.find()).items).toEqual([]);

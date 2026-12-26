@@ -5,7 +5,7 @@ import Width from "@/services/app/page/width";
 export const metadata = buildMetadata({
   title: storefrontText.width,
   description:
-    "지금 쓰는 안경이나 얼굴의 폭을 넣으면 맞는 선글라스를 찾아 줘요.",
+    "지금 쓰는 안경테나 얼굴 폭을 기준으로 선글라스의 폭 차이와 가격을 비교하세요.",
   path: "/width",
 });
 

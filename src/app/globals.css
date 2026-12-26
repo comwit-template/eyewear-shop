@@ -313,6 +313,12 @@
   top: calc(100% + 24px);
   white-space: nowrap;
 }
+.md-find-width {
+  position: absolute;
+  left: var(--md-pad);
+  z-index: 3;
+  padding-block: 12px 5px;
+}
 .md-pager {
   position: absolute;
   left: var(--md-pad);
@@ -1031,6 +1037,9 @@
   grid-template-columns: 1fr 1.4fr;
   gap: 8px;
 }
+.shop-purchase-actions button {
+  padding-inline: 6px;
+}
 .shop-purchase-actions button,
 .shop-options > a,
 .md-wide {
@@ -1684,6 +1693,12 @@
   .md-callout[data-measured] .md-callout-name > span {
     position: static;
     font-size: 13px;
+  }
+  .md-find-width {
+    position: static;
+    display: block;
+    width: fit-content;
+    margin-inline: 16px;
   }
   .md-pager {
     position: static;

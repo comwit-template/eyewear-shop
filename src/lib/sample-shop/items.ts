@@ -51,7 +51,7 @@ export const categories = [
   { id: "square", name: "각진 테", image: "noon.webp" },
   { id: "round", name: "둥근 테", image: "lido.webp" },
   { id: "metal", name: "금속 테", image: "meridian.webp" },
-  { id: "bold", name: "크게 쓰는 테", image: "glare.webp" },
+  { id: "bold", name: "오버사이즈", image: "glare.webp" },
 ];
 
 /** 렌즈 색. 상세와 홈의 견본 풍경을 이 색으로 물들인다. */
@@ -70,7 +70,7 @@ const SUFFIX: Partial<Record<Lens, string>> = {
 /** 앞모습 사진은 모두 너비 180mm 를 담아 선글라스끼리 실제 비율로 놓인다. */
 const PHOTO_WIDTH = 180;
 /** 성능과 인증은 지어내지 않는다. 파는 사람이 확인한 값으로 바꾼다. */
-const TO_CONFIRM = "판매자가 확인해서 적을 자리예요";
+const TO_CONFIRM = "정보 미등록";
 
 const sunglass = ({
   id,
@@ -104,7 +104,7 @@ const sunglass = ({
       `${id}-worn.webp`,
       ...lenses.slice(1).map((lens) => `${id}-${SUFFIX[lens]}.webp`),
     ],
-    options: [{ name: "렌즈", values: lenses }],
+    options: [{ name: "렌즈 색", values: lenses }],
     swatches: lenses.map((lens, index) => ({
       value: lens,
       color: LENS[lens],
@@ -120,14 +120,15 @@ const sunglass = ({
     },
     table: {
       title: "치수",
-      columns: ["전체 폭", "렌즈 폭", "렌즈 높이", "코 다리", "안경다리"],
+      columns: ["테 전체 폭", "렌즈 폭", "렌즈 높이", "브리지", "다리 길이"],
       rows: [
         [width, lensWidth, lensHeight, bridge, temple].map((mm) => `${mm}mm`),
       ],
     },
     facts: [
       ["테", rim],
-      ["렌즈", `${lenses.join(", ")} · 도수 없음`],
+      ["렌즈 색", lenses.join(", ")],
+      ["렌즈 종류", "무도수"],
       ["자외선 차단율", TO_CONFIRM],
       ["안전기준 표시", TO_CONFIRM],
       ["원산지", TO_CONFIRM],
@@ -141,7 +142,8 @@ export const items: SampleItem[] = [
     name: "Noon",
     category: "square",
     price: 189000,
-    description: "윗선을 곧게 그은 두꺼운 검정 테예요.",
+    description:
+      "윗선이 곧은 두꺼운 검정 테입니다. 렌즈 색은 세 가지 중에서 고를 수 있습니다.",
     rim: "검정, 유광",
     lenses: ["앰버", "그린", "스모크"],
     size: [146, 56, 44, 18, 145],
@@ -151,7 +153,7 @@ export const items: SampleItem[] = [
     name: "Curb",
     category: "square",
     price: 198000,
-    description: "빛이 테를 지나가며 꿀색으로 번져요.",
+    description: "반투명한 꿀색 테와 앰버 렌즈를 조합한 사각 선글라스입니다.",
     rim: "꿀색, 반투명",
     lenses: ["앰버"],
     size: [144, 50, 45, 20, 145],
@@ -161,7 +163,7 @@ export const items: SampleItem[] = [
     name: "Lido",
     category: "round",
     price: 178000,
-    description: "크고 동그란 렌즈에 가는 검정 테를 둘렀어요.",
+    description: "지름 52mm의 원형 렌즈에 가는 검정 테를 둘렀습니다.",
     rim: "검정, 유광",
     lenses: ["앰버", "그린"],
     size: [140, 52, 52, 20, 145],
@@ -171,7 +173,8 @@ export const items: SampleItem[] = [
     name: "Glare",
     category: "bold",
     price: 228000,
-    description: "두 눈을 한 장으로 덮는 렌즈예요.",
+    description:
+      "가로 140mm의 일체형 렌즈에 무광 검정 다리를 연결한 무테 선글라스입니다.",
     rim: "테 없음, 다리는 무광 검정",
     lenses: ["앰버", "스모크"],
     soldOut: ["스모크"],
@@ -182,7 +185,7 @@ export const items: SampleItem[] = [
     name: "Awning",
     category: "bold",
     price: 192000,
-    description: "윗선은 반듯하고 아래는 반달처럼 둥글어요.",
+    description: "윗선은 곧고 아래쪽은 둥근 호피 무늬 테입니다.",
     rim: "짙은 호피",
     lenses: ["브라운"],
     size: [150, 58, 42, 17, 145],
@@ -192,7 +195,7 @@ export const items: SampleItem[] = [
     name: "Sill",
     category: "square",
     price: 168000,
-    description: "눈높이에 가로로 길게 걸리는 낮은 테예요.",
+    description: "가로로 긴 사각 렌즈입니다. 폭은 56mm, 높이는 26mm입니다.",
     rim: "검정, 무광",
     lenses: ["스모크"],
     size: [142, 56, 26, 18, 140],
@@ -202,7 +205,7 @@ export const items: SampleItem[] = [
     name: "Meridian",
     category: "metal",
     price: 158000,
-    description: "가는 은색 철사로 만든 작은 타원이에요.",
+    description: "테 전체 폭이 132mm로 좁은 은색 타원형 금속 테입니다.",
     rim: "은색, 무광 금속",
     lenses: ["스모크"],
     size: [132, 48, 32, 21, 140],
@@ -212,7 +215,8 @@ export const items: SampleItem[] = [
     name: "Veranda",
     category: "round",
     price: 184000,
-    description: "바깥쪽이 살짝 올라가고 렌즈 색은 아래로 옅어져요.",
+    description:
+      "테 양 끝이 살짝 올라가고 앰버 렌즈는 아래로 갈수록 색이 옅어집니다.",
     rim: "검정, 유광",
     lenses: ["앰버"],
     size: [141, 54, 43, 17, 140],
@@ -222,7 +226,7 @@ export const items: SampleItem[] = [
     name: "Dune",
     category: "round",
     price: 176000,
-    description: "모래색 반투명 테라 얼굴에 부드럽게 앉아요.",
+    description: "모래색 반투명 테에 브라운 렌즈를 조합한 둥근 선글라스입니다.",
     rim: "모래색, 반투명",
     lenses: ["브라운"],
     size: [138, 49, 43, 20, 145],
@@ -232,7 +236,7 @@ export const items: SampleItem[] = [
     name: "Blind",
     category: "metal",
     price: 162000,
-    description: "모서리를 여섯 번 접은 얇은 금속 테예요.",
+    description: "얇은 육각형 금속 테에 그린 렌즈를 끼웠습니다.",
     rim: "검정, 무광 금속",
     lenses: ["그린"],
     size: [136, 51, 41, 19, 140],
@@ -242,7 +246,8 @@ export const items: SampleItem[] = [
     name: "Parasol",
     category: "bold",
     price: 206000,
-    description: "얼굴에 그늘을 넓게 드리우는 커다란 상아색 테예요.",
+    description:
+      "렌즈 높이가 52mm인 오버사이즈 선글라스입니다. 테는 유광 상아색입니다.",
     rim: "상아색, 유광",
     lenses: ["스모크"],
     size: [148, 58, 52, 18, 145],
@@ -252,7 +257,7 @@ export const items: SampleItem[] = [
     name: "Shade",
     category: "round",
     price: 172000,
-    description: "윗부분만 살짝 눌러 둥근 테가 편안해 보여요.",
+    description: "밝은 호피 무늬의 둥근 테로 윗부분만 살짝 평평합니다.",
     rim: "밝은 호피",
     lenses: ["그린"],
     size: [134, 47, 43, 21, 145],
@@ -317,8 +322,8 @@ export const sections: { title: string; image?: string; items: string[] }[] =
 /** 매장 안내와 방문 예약. 0이 일요일이다. */
 export const visit = {
   image: "store.webp",
-  title: "써 보고 고르기",
-  text: "고른 선글라스를 꺼내 두고 기다릴게요.",
+  title: "매장에서 써 보기",
+  text: "방문할 날짜와 시간을 정하고, 써 보고 싶은 선글라스를 최대 3개까지 고를 수 있습니다.",
   address: "서울시 견본구 한낮로 12, 1층",
   hours: "12:00–19:00, 월요일 휴무",
   times: ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
@@ -328,4 +333,4 @@ export const visit = {
 };
 
 export const detailNotice =
-  "견본 상품이에요. 사진은 AI로 만들었고 가격, 치수, 재고는 예시예요. 실제 상품으로 바꿔 주세요.";
+  "렌즈 색 미리보기는 풍경 사진에 색을 입힌 화면입니다. 실제 렌즈를 통해 보는 색과 다를 수 있습니다.";

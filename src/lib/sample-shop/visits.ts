@@ -27,7 +27,7 @@ export const sampleVisits: VisitsAPI = {
     if (!/^[0-9+ -]{8,20}$/.test(phone.trim()))
       throw new Error("연락처를 확인해 주세요.");
     if (full().some((slot) => slot.date === date && slot.time === time))
-      throw new Error("방금 자리가 찼어요. 다른 시각을 골라 주세요.");
+      throw new Error("선택한 시간은 마감했습니다. 다른 시간을 선택해 주세요.");
     write(VISITS, [...read<FullSlot[]>(VISITS, []), { date, time }].slice(-10));
     return {
       id: `sample-visit-${date}-${time}`,

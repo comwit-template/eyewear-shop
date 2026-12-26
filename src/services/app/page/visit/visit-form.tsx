@@ -47,20 +47,26 @@ export function VisitForm({ settings }: { settings: VisitSettings }) {
     visits.full.data.some((entry) => entry.date === day && entry.time === slot);
 
   if (visits.placed) {
-    const { dateLabel, time, products, name } = visits.placed;
+    const { dateLabel, time, products, name, statusLabel } = visits.placed;
     return (
       <section ref={done} className="md-visit-done" role="status">
         <h2>
           {dateLabel} {time}
         </h2>
         <p>
-          {name} 님, 예약을 남겼어요.
-          {products.length > 0 &&
-            ` ${products.map((product) => product.name).join(", ")}, 꺼내 둘게요.`}
+          {sampleShop
+            ? "견본 방문 신청 내역"
+            : `${name} 님의 방문 신청 · ${statusLabel}`}
         </p>
+        {products.length > 0 && (
+          <p>
+            써 볼 선글라스 ·{" "}
+            {products.map((product) => product.name).join(", ")}
+          </p>
+        )}
         {sampleShop && <p className="md-note">{text.sampleVisit}</p>}
         <Button variant="outline" onClick={() => visits.actions.reset()}>
-          다른 시간으로 예약하기
+          새 방문 신청서 작성
         </Button>
       </section>
     );
@@ -125,7 +131,7 @@ export function VisitForm({ settings }: { settings: VisitSettings }) {
       {products.length > 0 && (
         <fieldset>
           <legend>
-            써 볼 선글라스 <small>{MAX_TRY}개까지</small>
+            써 볼 선글라스 <small>선택 · 최대 {MAX_TRY}개</small>
           </legend>
           <div className="md-try">
             {products.map(({ id, name, images }) => {
@@ -161,15 +167,25 @@ export function VisitForm({ settings }: { settings: VisitSettings }) {
           </div>
         </fieldset>
       )}
+      {sampleShop && (
+        <p className="md-note">
+          {text.sampleVisit} 이름과 연락처는 가상 정보로 입력해 주세요.
+        </p>
+      )}
       <div className="md-visit-person">
         <TextField label="이름" required>
-          <Input name="name" autoComplete="name" maxLength={40} required />
+          <Input
+            name="name"
+            autoComplete={sampleShop ? "off" : "name"}
+            maxLength={40}
+            required
+          />
         </TextField>
         <TextField label="연락처" required>
           <Input
             name="phone"
             inputMode="tel"
-            autoComplete="tel"
+            autoComplete={sampleShop ? "off" : "tel"}
             placeholder="010-0000-0000"
             maxLength={20}
             required
@@ -189,9 +205,12 @@ export function VisitForm({ settings }: { settings: VisitSettings }) {
         className="md-wide"
         disabled={!date || !time || !agreed || visits.busy}
       >
-        {date && time ? text.visitBook : "시간을 골라 주세요"}
+        {!date || !time
+          ? "방문 시간을 선택해 주세요"
+          : sampleShop
+            ? "견본 방문 신청하기"
+            : text.visitBook}
       </Button>
-      {sampleShop && <p className="md-note">{text.sampleVisit}</p>}
     </form>
   );
 }

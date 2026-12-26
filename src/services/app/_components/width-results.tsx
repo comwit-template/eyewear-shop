@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { sortByWidth, type ProductView } from "@/lib/commerce";
 import { useCatalog } from "@/services/app/state/catalog";
+import { storefrontText as text } from "@/lib/ui-text";
 import { FrameScale } from "./frame-scale";
 
 /** 고른 폭에 가까운 순서로 선글라스를 실제 비율로 세운다. 세로선이 고른 폭이다. */
@@ -27,9 +28,8 @@ export function WidthResults({
   return (
     <>
       <p className="md-width-count" role="status">
-        {count
-          ? `폭이 맞는 선글라스 ${count}개`
-          : "폭이 맞는 선글라스가 없어서 가까운 순서로 보여 드려요"}
+        {fit.basis === "face" ? text.widthFace : text.widthFrame} {fit.width}mm
+        기준 · {count ? `폭이 비슷한 상품 ${count}개` : "폭 차이가 작은 순"}
       </p>
       <ul className="md-width-list">
         {sorted
@@ -41,6 +41,7 @@ export function WidthResults({
                 <span className="md-width-name">
                   <b>{product.name}</b>
                   <span>{frame.width}mm</span>
+                  <span>{product.priceLabel}</span>
                 </span>
                 <small>{label}</small>
               </Link>

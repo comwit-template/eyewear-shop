@@ -7,6 +7,7 @@ import { DetailScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
 import { formatMoney } from "@/lib/commerce";
+import { sampleShippingGuide } from "@/lib/sample-shop/visitor";
 import { sampleShop } from "@/lib/shop-mode";
 import { storefrontText as text } from "@/lib/ui-text";
 import { useHydrated } from "@/services/app/_components/use-hydrated";
@@ -51,7 +52,7 @@ function CartItems({ userId }: { userId: string }) {
   if (!cart.items.length)
     return (
       <div className="shop-empty">
-        <p>아직 담은 선글라스가 없어요.</p>
+        <p>장바구니가 비어 있습니다.</p>
         <Button asChild>
           <Link href="/products">선글라스 둘러보기</Link>
         </Button>
@@ -79,7 +80,9 @@ function CartItems({ userId }: { userId: string }) {
               </h2>
               <p>{item.optionLabel || "한 가지"}</p>
               {!item.purchasable && (
-                <p className="text-destructive">품절이라 주문할 수 없어요</p>
+                <p className="text-destructive">
+                  재고가 부족합니다. 수량을 줄이거나 상품을 삭제해 주세요.
+                </p>
               )}
               <QuantityStepper
                 label={item.name}
@@ -106,7 +109,7 @@ function CartItems({ userId }: { userId: string }) {
       </ul>
       <dl className="md-sum">
         <div>
-          <dt>상품</dt>
+          <dt>상품 금액</dt>
           <dd>{formatMoney(cart.subtotal)}</dd>
         </div>
         <div>
@@ -114,20 +117,26 @@ function CartItems({ userId }: { userId: string }) {
           <dd>{cart.shippingFee ? formatMoney(cart.shippingFee) : "무료"}</dd>
         </div>
         <div>
-          <dt>모두</dt>
+          <dt>주문 합계</dt>
           <dd>{cart.totalLabel}</dd>
         </div>
       </dl>
       {state.busy || cart.items.some((item) => !item.purchasable) ? (
         <Button className="md-wide" disabled>
-          주문하기
+          주문서 작성
         </Button>
       ) : (
         <Button className="md-wide" asChild>
-          <Link href="/checkout">주문하기</Link>
+          <Link href="/checkout">주문서 작성</Link>
         </Button>
       )}
-      {sampleShop && <p className="md-note">{text.sampleOrder}</p>}
+      {sampleShop && (
+        <p className="md-note">
+          {sampleShippingGuide}
+          <br />
+          {text.sampleOrder}
+        </p>
+      )}
     </>
   );
 }

@@ -31,7 +31,7 @@ function Store() {
     return (
       <>
         <h1 className="shop-page-title">{text.visit}</h1>
-        <EmptyState title="지금은 방문 예약을 받지 않아요." />
+        <EmptyState title="지금은 방문 신청을 받지 않습니다." />
       </>
     );
   return (
@@ -50,7 +50,7 @@ function Store() {
         <dl>
           {[
             ["주소", visit.address],
-            ["여는 시간", visit.hours],
+            ["영업시간", visit.hours],
             ["전화", shopInfo.phone],
           ].map(
             ([name, value]) =>

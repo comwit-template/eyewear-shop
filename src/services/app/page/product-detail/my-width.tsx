@@ -12,7 +12,7 @@ export function MyWidth({ frameWidth }: { frameWidth: number }) {
       {fit.chosen && (
         <span>
           {fit.basis === "face" ? text.widthFace : text.widthFrame} {fit.width}
-          mm보다 {compareWidth(frameWidth, fit).label}
+          mm 기준 · {compareWidth(frameWidth, fit).label}
         </span>
       )}
       <Link href="/width" className="md-link">

@@ -31,6 +31,10 @@ export const Default: Story = {
     await expect(
       canvas.getByRole("slider", { name: "폭 밀어서 맞추기" }),
     ).toHaveValue("150");
+    await expect(canvas.getByText(/150mm 기준/)).toBeInTheDocument();
+    await expect(
+      canvas.getAllByRole("link", { name: /원/ })[0],
+    ).toHaveTextContent("150mm");
   },
 };
 export const Empty: Story = {

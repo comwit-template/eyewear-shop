@@ -49,14 +49,14 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
               <p>
                 {item.optionLabel} · {item.quantity}개
               </p>
-              <strong>{item.priceLabel}</strong>
+              <strong>개당 {item.priceLabel}</strong>
             </div>
           </li>
         ))}
       </ul>
       <dl className="md-sum">
         <div>
-          <dt>상품</dt>
+          <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>
         </div>
         <div>
@@ -79,7 +79,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           </div>
         )}
         <div>
-          <dt>모두</dt>
+          <dt>주문 합계</dt>
           <dd>{order.totalLabel}</dd>
         </div>
       </dl>
