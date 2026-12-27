@@ -4,6 +4,13 @@ import Link from "next/link";
 import type { ProductView } from "@/lib/commerce";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 
+// 브라우저가 React 연결 전에 사진을 받으면 load 이벤트를 놓치므로 마운트 때도 확인한다.
+function syncSideReady(image: HTMLImageElement | null) {
+  if (image) {
+    image.toggleAttribute("data-ready", image.complete && image.naturalWidth > 0);
+  }
+}
+
 /**
  * 상품 카드(목록·홈 공용). 앞모습을 보여 주고, 마우스를 올리면 옆모습(두 번째 사진)으로 돌아간다.
  * 정식 상세 주소로 가는 평범한 `<Link>` 다 — 클릭 액션이 없다. 상세는 detail 모델의 `seed` 가 list 캐시에서 이 항목을 찾아
@@ -18,6 +25,7 @@ export function ProductCard({ product }: { product: ProductView }) {
       <span className="md-photo">
         {front && (
           <img
+            className="md-card-front"
             src={front.thumb ?? front.url}
             srcSet={
               front.thumb
@@ -34,7 +42,11 @@ export function ProductCard({ product }: { product: ProductView }) {
         )}
         {side && (
           <img
+            key={side.url}
             className="md-card-side"
+            ref={syncSideReady}
+            onLoad={(event) => syncSideReady(event.currentTarget)}
+            onError={(event) => syncSideReady(event.currentTarget)}
             src={side.url}
             width={side.width}
             height={side.height}

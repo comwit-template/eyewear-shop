@@ -417,10 +417,10 @@
   opacity: 0;
 }
 @media (hover: hover) {
-  .md-card:hover .md-photo:has(.md-card-side) img {
+  .md-card:is(:hover, :focus-visible) .md-photo:has(.md-card-side[data-ready]) .md-card-front {
     opacity: 0;
   }
-  .md-card:hover .md-photo .md-card-side {
+  .md-card:is(:hover, :focus-visible) .md-card-side[data-ready] {
     opacity: 1;
   }
 }
